@@ -1,5 +1,5 @@
 const APP_VERSION = "v1.3.0";
-const GH_REPO_URL = "https://github.com/HJQX/-";
+const GH_REPO_URL = "https://github.com/HJQX/ExamFlow";
 const STORAGE_KEY = "examflow_offline_db_v1";
 const PREFS_KEY = "examflow_settings_v1";
 const MASCOT_PREF_KEY = "examflow_mascot_pref_v1";
