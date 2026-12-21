@@ -1,0 +1,2687 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="theme-color" content="#4f46e5" />
+  <title>ExamFlow · 期末复习工作台</title>
+  
+  <style>
+:root {
+  --bg: #f4f6fb;
+  --surface: #ffffff;
+  --surface-2: #f8faff;
+  --text: #111827;
+  --text-muted: #6b7280;
+  --border: #e5e7eb;
+  --primary: #4f46e5;
+  --primary-hover: #4338ca;
+  --primary-soft: rgba(79, 70, 229, 0.1);
+  --danger: #dc2626;
+  --danger-soft: rgba(220, 38, 38, 0.1);
+  --warn: #d97706;
+  --warn-soft: rgba(217, 119, 6, 0.12);
+  --ok: #059669;
+  --ok-soft: rgba(5, 150, 105, 0.12);
+  --shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+  --radius: 16px;
+}
+
+[data-theme="dark"] {
+  --bg: #0b1020;
+  --surface: #131b31;
+  --surface-2: #192441;
+  --text: #f3f4f6;
+  --text-muted: #9ca3af;
+  --border: #253355;
+  --primary: #818cf8;
+  --primary-hover: #6366f1;
+  --primary-soft: rgba(129, 140, 248, 0.16);
+  --danger: #f87171;
+  --danger-soft: rgba(248, 113, 113, 0.16);
+  --warn: #fbbf24;
+  --warn-soft: rgba(251, 191, 36, 0.16);
+  --ok: #34d399;
+  --ok-soft: rgba(52, 211, 153, 0.16);
+  --shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+.app-shell {
+  display: flex;
+  min-height: 100vh;
+}
+
+/* Sidebar */
+.sidebar {
+  width: 260px;
+  flex-shrink: 0;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  padding: 20px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 4px;
+}
+
+.brand-logo {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #4f46e5, #06b6d4);
+  color: #fff;
+  font-weight: 800;
+  font-size: 22px;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 6px 16px rgba(79, 70, 229, 0.32);
+}
+
+.brand-name {
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.brand-sub {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.subject-switcher label {
+  display: block;
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+select,
+input,
+textarea {
+  width: 100%;
+  background: var(--surface-2);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 9px 12px;
+  font-size: 14px;
+  font-family: inherit;
+  outline: none;
+  transition: border-color 0.15s;
+}
+
+select:focus,
+input:focus,
+textarea:focus {
+  border-color: var(--primary);
+}
+
+.nav-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+}
+
+.nav-item {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  padding: 11px 12px;
+  border-radius: 11px;
+  font-size: 14px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.15s;
+}
+
+.nav-item:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.nav-item.active {
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+.nav-badge {
+  margin-left: auto;
+  background: var(--danger);
+  color: #fff;
+  font-size: 11px;
+  padding: 2px 7px;
+  border-radius: 999px;
+}
+
+.sidebar-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border-top: 1px solid var(--border);
+  padding-top: 12px;
+}
+
+.theme-toggle {
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  padding: 8px 12px;
+  border-radius: 10px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.lan-hint {
+  font-size: 11px;
+  color: var(--text-muted);
+  word-break: break-all;
+  padding: 6px 8px;
+  background: var(--surface-2);
+  border-radius: 8px;
+}
+
+/* Main */
+.main-content {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.mobile-header,
+.mobile-nav {
+  display: none;
+}
+
+.view-container {
+  max-width: 1020px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 26px 24px 48px;
+}
+
+.view {
+  display: none;
+  animation: fadeIn 0.18s ease;
+}
+
+.view.active {
+  display: block;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Cards & Panels */
+.hero-card {
+  background: linear-gradient(135deg, #4f46e5 0%, #2563eb 55%, #0891b2 100%);
+  color: #fff;
+  border-radius: 20px;
+  padding: 26px 28px;
+  box-shadow: 0 14px 32px rgba(79, 70, 229, 0.25);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+
+.hero-card h1 {
+  margin: 0 0 6px;
+  font-size: 26px;
+  letter-spacing: -0.02em;
+}
+
+.hero-meta {
+  opacity: 0.92;
+  font-size: 14px;
+}
+
+.countdown-box {
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  backdrop-filter: blur(8px);
+  padding: 14px 20px;
+  border-radius: 16px;
+  text-align: center;
+  min-width: 130px;
+}
+
+.countdown-num {
+  font-size: 34px;
+  font-weight: 800;
+  line-height: 1.05;
+}
+
+.countdown-label {
+  font-size: 12px;
+  opacity: 0.9;
+  margin-top: 4px;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.stat-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  box-shadow: var(--shadow);
+}
+
+.stat-label {
+  font-size: 12px;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.stat-value {
+  font-size: 26px;
+  font-weight: 800;
+  margin-top: 4px;
+}
+
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px 22px;
+  box-shadow: var(--shadow);
+  margin-bottom: 18px;
+}
+
+.panel-header,
+.panel-header-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.panel-header h2,
+.panel-header-bar h2 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.muted {
+  color: var(--text-muted);
+  font-size: 13px;
+  margin: 2px 0 0;
+}
+
+/* Progress */
+.chapter-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.chapter-row {
+  padding: 12px 14px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: transform 0.12s, border-color 0.12s;
+}
+
+.chapter-row:hover {
+  border-color: var(--primary);
+  transform: translateY(-1px);
+}
+
+.chapter-top {
+  display: flex;
+  justify-content: space-between;
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.progress-bar {
+  height: 8px;
+  background: var(--border);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--primary), #06b6d4);
+  border-radius: 999px;
+  transition: width 0.3s ease;
+}
+
+.subject-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px;
+}
+
+.subject-card {
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  border-radius: 14px;
+  padding: 14px 16px;
+  cursor: pointer;
+  transition: border-color 0.15s;
+}
+
+.subject-card.active {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 2px var(--primary-soft);
+}
+
+.subject-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  display: inline-block;
+  margin-right: 6px;
+}
+
+/* Toolbar & Buttons */
+.toolbar {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.btn {
+  border: none;
+  border-radius: 10px;
+  padding: 10px 16px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.15s;
+}
+
+.btn-sm {
+  padding: 7px 12px;
+  font-size: 13px;
+}
+
+.btn-primary {
+  background: var(--primary);
+  color: #fff;
+}
+
+.btn-primary:hover {
+  background: var(--primary-hover);
+}
+
+.btn-ghost {
+  background: var(--surface-2);
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+
+.btn-danger {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.btn-warn {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+
+.btn-ok {
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+
+.btn-group {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* Question Card */
+.question-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 22px 24px;
+  box-shadow: var(--shadow);
+}
+
+.q-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.pill-row {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.pill {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+}
+
+.pill-primary {
+  background: var(--primary-soft);
+  color: var(--primary);
+  border-color: transparent;
+}
+
+.pill-danger {
+  background: var(--danger-soft);
+  color: var(--danger);
+  border-color: transparent;
+}
+
+.pill-ok {
+  background: var(--ok-soft);
+  color: var(--ok);
+  border-color: transparent;
+}
+
+.q-stem {
+  font-size: 17px;
+  line-height: 1.75;
+  margin-bottom: 16px;
+  word-break: break-word;
+}
+
+.q-options {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.q-option {
+  padding: 12px 15px;
+  border-radius: 12px;
+  background: var(--surface-2);
+  border: 1.5px solid var(--border);
+  font-size: 15px;
+  text-align: left;
+  color: var(--text);
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.14s ease;
+  width: 100%;
+}
+
+.q-option:hover {
+  border-color: var(--primary);
+}
+
+.q-option.selected {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+
+.q-option.correct {
+  border-color: var(--ok);
+  background: var(--ok-soft);
+  color: var(--text);
+}
+
+.q-option.wrong {
+  border-color: var(--danger);
+  background: var(--danger-soft);
+  color: var(--text);
+}
+
+.grade-banner {
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-weight: 700;
+  font-size: 14px;
+  margin-bottom: 12px;
+}
+
+.grade-banner.ok {
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+
+.grade-banner.err {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.toolbar-2 {
+  grid-template-columns: 1fr 1fr;
+}
+
+/* Scratchpad / Canvas */
+.pad-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.pad-chip {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  cursor: pointer;
+  padding: 0;
+}
+
+.pad-chip.active {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 2px var(--primary-soft);
+}
+
+.canvas-stage {
+  position: relative;
+  width: 100%;
+  height: 58vh;
+  min-height: 360px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+  background-color: #ffffff;
+  touch-action: none;
+}
+
+.canvas-stage.paper-grid {
+  background-image:
+    linear-gradient(to right, rgba(79, 70, 229, 0.09) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(79, 70, 229, 0.09) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.canvas-stage.paper-lined {
+  background-image: linear-gradient(to bottom, rgba(79, 70, 229, 0.14) 1px, transparent 1px);
+  background-size: 100% 32px;
+}
+
+.canvas-stage canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.pad-drawer {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: 12px;
+  max-width: 860px;
+  margin: 0 auto;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 12px 14px;
+  box-shadow: 0 20px 50px rgba(15, 23, 42, 0.28);
+  z-index: 120;
+}
+
+.pad-drawer-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.drawer-canvas {
+  height: 38vh;
+  min-height: 240px;
+}
+
+@media (max-width: 900px) {
+  .pad-drawer {
+    bottom: 66px;
+    left: 8px;
+    right: 8px;
+  }
+}
+
+.solution-box {
+  margin-top: 16px;
+  padding: 16px 18px;
+  border-radius: 12px;
+  background: var(--surface-2);
+  border-left: 4px solid var(--primary);
+}
+
+.answer-line {
+  font-size: 15px;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+
+.steps-list {
+  margin: 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 14px;
+}
+
+.rating-bar {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.rating-bar .btn {
+  padding: 12px 10px;
+}
+
+.note-box {
+  margin-top: 14px;
+}
+
+.practice-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 16px;
+}
+
+/* Mistakes */
+.card-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.segmented {
+  display: inline-flex;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 3px;
+}
+
+.seg-btn {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  padding: 6px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.seg-btn.active {
+  background: var(--surface);
+  color: var(--primary);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+}
+
+/* Flashcard */
+.flashcard-wrap {
+  perspective: 1200px;
+  max-width: 680px;
+  margin: 12px auto 20px;
+}
+
+.flashcard {
+  position: relative;
+  min-height: 280px;
+  transform-style: preserve-3d;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  cursor: pointer;
+}
+
+.flashcard.flipped {
+  transform: rotateY(180deg);
+}
+
+.fc-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 28px;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  gap: 14px;
+}
+
+.fc-back {
+  transform: rotateY(180deg);
+  background: var(--surface-2);
+}
+
+.fc-label {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--primary);
+  font-weight: 700;
+}
+
+.fc-body {
+  font-size: 20px;
+  line-height: 1.6;
+}
+
+.fc-tip {
+  font-size: 13px;
+  color: var(--warn);
+  background: var(--warn-soft);
+  padding: 6px 12px;
+  border-radius: 8px;
+}
+
+.fc-controls {
+  max-width: 680px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Grid & Forms */
+.grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr;
+  gap: 18px;
+}
+
+.stack-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.stack-form label,
+.form-row label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 14px 0 18px;
+}
+
+.timer-banner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: var(--primary-soft);
+  color: var(--primary);
+  padding: 12px 16px;
+  border-radius: 12px;
+  font-weight: 700;
+  margin-bottom: 14px;
+}
+
+.toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #111827;
+  color: #fff;
+  padding: 10px 18px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+  z-index: 999;
+}
+
+.toast-inline {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--ok-soft);
+  color: var(--ok);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 46px 20px;
+  color: var(--text-muted);
+  background: var(--surface);
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+}
+
+/* Responsive (Mobile) */
+@media (max-width: 900px) {
+  .sidebar {
+    display: none;
+  }
+
+  .mobile-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 16px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+
+  .mobile-brand {
+    font-weight: 800;
+    font-size: 17px;
+  }
+
+  .mobile-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .mobile-actions select {
+    width: auto;
+    max-width: 150px;
+    padding: 6px 10px;
+    font-size: 13px;
+  }
+
+  .icon-btn {
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    border-radius: 8px;
+    padding: 6px 9px;
+    font-size: 14px;
+  }
+
+  .view-container {
+    padding: 16px 14px 86px;
+  }
+
+  .stats-grid,
+  .toolbar,
+  .grid-2 {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .grid-2 {
+    grid-template-columns: 1fr;
+  }
+
+  .rating-bar {
+    grid-template-columns: 1fr;
+  }
+
+  .mobile-nav {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+    z-index: 60;
+  }
+
+  .m-nav-item {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px;
+  }
+
+  .m-nav-item span {
+    font-size: 18px;
+  }
+
+  .m-nav-item.active {
+    color: var(--primary);
+  }
+}
+
+@media (max-width: 520px) {
+  .toolbar {
+    grid-template-columns: 1fr;
+  }
+  .stats-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+</style>
+  <!-- KaTeX 数学公式渲染（联网时自动渲染高清排版；离线时保留可读原文） -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 桌面端侧边栏 -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-logo">∑</div>
+        <div>
+          <div class="brand-name">ExamFlow</div>
+          <div class="brand-sub" id="modeSubtitle">多科目期末复习工作台</div>
+        </div>
+      </div>
+
+      <div class="subject-switcher">
+        <label for="subjectSelect">当前复习科目</label>
+        <select id="subjectSelect"></select>
+      </div>
+
+      <nav class="nav-list" id="desktopNav">
+        <button class="nav-item active" data-view="dashboard">
+          <span class="nav-icon">📊</span><span>复习总览</span>
+        </button>
+        <button class="nav-item" data-view="practice">
+          <span class="nav-icon">✍️</span><span>在线刷题</span>
+        </button>
+        <button class="nav-item" data-view="scratchpad">
+          <span class="nav-icon">📝</span><span>草稿板</span>
+        </button>
+        <button class="nav-item" data-view="mistakes">
+          <span class="nav-icon">🧠</span><span>错题本 &amp; 艾宾浩斯</span>
+          <span class="nav-badge" id="badgeMistakes" hidden>0</span>
+        </button>
+        <button class="nav-item" data-view="flashcards">
+          <span class="nav-icon">🗂️</span><span>公式速查卡</span>
+        </button>
+        <button class="nav-item" data-view="mock">
+          <span class="nav-icon">⏱️</span><span>模拟自测</span>
+        </button>
+        <button class="nav-item" data-view="import">
+          <span class="nav-icon">📥</span><span>导入与备份</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="theme-toggle" id="themeToggle" type="button">
+          <span id="themeIcon">🌙</span>
+          <span id="themeLabel">深色模式</span>
+        </button>
+        <div class="lan-hint" id="lanHint"></div>
+      </div>
+    </aside>
+
+    <!-- 主内容区 -->
+    <main class="main-content">
+      <header class="mobile-header">
+        <div class="mobile-brand">∑ ExamFlow</div>
+        <div class="mobile-actions">
+          <select id="mobileSubjectSelect" aria-label="选择科目"></select>
+          <button class="icon-btn" id="mobilePadBtn" aria-label="打开草稿板" title="打草稿">✏️</button>
+          <button class="icon-btn" id="mobileThemeToggle" aria-label="切换主题">🌙</button>
+        </div>
+      </header>
+
+      <div class="view-container">
+        <!-- 1. 复习总览 -->
+        <section class="view active" id="view-dashboard">
+          <div class="hero-card" id="heroCard"></div>
+          <div class="stats-grid" id="statsGrid"></div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <h2>题型 / 章节掌握进度</h2>
+              <button class="btn btn-primary btn-sm" id="btnStartDue">去刷到期/错题</button>
+            </div>
+            <div class="chapter-list" id="chapterStats"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <h2>全部科目</h2>
+              <button class="btn btn-ghost btn-sm" data-goto="import">+ 导入 / 备份</button>
+            </div>
+            <div class="subject-cards" id="subjectCards"></div>
+          </div>
+        </section>
+
+        <!-- 2. 在线刷题 -->
+        <section class="view" id="view-practice">
+          <div class="toolbar">
+            <select id="practiceChapter"><option value="">全部章节</option></select>
+            <select id="practiceType">
+              <option value="">全部题型</option>
+              <option value="判断题">判断题</option>
+              <option value="选择题">选择题</option>
+              <option value="填空题">填空题</option>
+              <option value="多选题">多选题</option>
+              <option value="解答题">解答题</option>
+            </select>
+            <select id="practiceMode">
+              <option value="all">全部题目</option>
+              <option value="unseen">仅未刷过</option>
+              <option value="due">到期应复习</option>
+              <option value="mistakes">仅错题</option>
+            </select>
+            <input type="search" id="practiceSearch" placeholder="搜索题干 / 知识点..." />
+          </div>
+          <div id="practiceArea"></div>
+        </section>
+
+        <!-- 3. 独立草稿板 -->
+        <section class="view" id="view-scratchpad">
+          <div class="panel scratchpad-panel">
+            <div class="panel-header">
+              <div>
+                <h2>手写演算草稿页</h2>
+                <p class="muted">支持手机/平板手指或触控笔演算，切换页面不会自动清空。</p>
+              </div>
+              <div class="pad-tools" id="mainPadTools">
+                <button class="pad-chip active" data-color="#111827" title="黑色画笔" style="background:#111827;"></button>
+                <button class="pad-chip" data-color="#2563eb" title="蓝色画笔" style="background:#2563eb;"></button>
+                <button class="pad-chip" data-color="#dc2626" title="红色画笔" style="background:#dc2626;"></button>
+                <button class="btn btn-ghost btn-sm" id="mainPadEraser">橡皮</button>
+                <button class="btn btn-ghost btn-sm" id="mainPadBg">网格纸</button>
+                <button class="btn btn-ghost btn-sm" id="mainPadUndo">撤销</button>
+                <button class="btn btn-danger btn-sm" id="mainPadClear">清空</button>
+              </div>
+            </div>
+            <div class="canvas-stage paper-grid" id="mainCanvasStage">
+              <canvas id="mainScratchCanvas"></canvas>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. 错题本 & 艾宾浩斯 -->
+        <section class="view" id="view-mistakes">
+          <div class="panel-header-bar">
+            <div>
+              <h2>错题本与艾宾浩斯复习队列</h2>
+              <p class="muted">答错或选「不会」自动入库；连续 2 次评为「掌握」后自动移出活跃错题本。</p>
+            </div>
+            <div class="segmented" id="mistakeFilter">
+              <button class="seg-btn active" data-mode="mistakes">活跃错题</button>
+              <button class="seg-btn" data-mode="due">到期提醒</button>
+            </div>
+          </div>
+          <div id="mistakesList" class="card-stack"></div>
+        </section>
+
+        <!-- 5. 公式速查卡 -->
+        <section class="view" id="view-flashcards">
+          <div class="toolbar toolbar-2">
+            <select id="fcChapter"><option value="">全部章节</option></select>
+            <span class="muted" id="fcProgress" style="align-self:center;text-align:right;"></span>
+          </div>
+          <div id="flashcardStage"></div>
+        </section>
+
+        <!-- 6. 模拟自测 -->
+        <section class="view" id="view-mock">
+          <div class="panel" id="mockSetup">
+            <h2>考前限时模拟自测</h2>
+            <p class="muted">从当前科目随机抽取题目进行自测，交卷后自动统计得分并将错题加入错题本。</p>
+            <div class="form-row">
+              <label>
+                抽取题量
+                <input type="number" id="mockCount" min="1" max="30" value="10" />
+              </label>
+              <label>
+                倒计时（分钟）
+                <input type="number" id="mockMinutes" min="5" max="180" value="30" />
+              </label>
+            </div>
+            <button class="btn btn-primary" id="btnStartMock">开始模拟自测</button>
+          </div>
+          <div id="mockActive" hidden></div>
+          <div id="mockResult" hidden></div>
+        </section>
+
+        <!-- 7. 导入与备份管理 -->
+        <section class="view" id="view-import">
+          <div class="panel">
+            <h2>学习进度备份与恢复</h2>
+            <p class="muted">在手机/平板离线使用时，可随时导出全部刷题进度、错题和笔记，换设备或更新题库都不会丢进度。</p>
+            <div class="btn-group" style="margin-top:12px;">
+              <button class="btn btn-primary btn-sm" id="btnExportBackup">导出进度备份 (.json)</button>
+              <label class="btn btn-ghost btn-sm" style="display:inline-flex;align-items:center;cursor:pointer;margin:0;">
+                导入进度备份 (.json)
+                <input type="file" id="importBackupInput" accept=".json" hidden />
+              </label>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="panel">
+              <h2>新建科目</h2>
+              <form id="createSubjectForm" class="stack-form">
+                <label>科目名称 *
+                  <input type="text" name="name" required placeholder="例如：线性代数" />
+                </label>
+                <label>课程代码
+                  <input type="text" name="code" placeholder="例如：MATH102" />
+                </label>
+                <label>考试日期
+                  <input type="date" name="exam_date" />
+                </label>
+                <label>主题色
+                  <input type="color" name="color" value="#0ea5e9" />
+                </label>
+                <button class="btn btn-primary" type="submit">创建科目</button>
+              </form>
+            </div>
+
+            <div class="panel">
+              <h2>批量导入新科目 / 题库包</h2>
+              <div class="segmented" id="importFormatTabs">
+                <button class="seg-btn active" type="button" data-fmt="json">JSON 题库包</button>
+                <button class="seg-btn" type="button" data-fmt="markdown">Markdown</button>
+              </div>
+              <form id="importForm" class="stack-form" style="margin-top: 12px;">
+                <div id="mdMetaFields" hidden>
+                  <label>导入到科目名称 *
+                    <input type="text" id="importSubjectName" placeholder="例如：线性代数" />
+                  </label>
+                </div>
+                <label>上传题库文件（.json / .md）
+                  <input type="file" id="importFileInput" accept=".json,.md,.txt" />
+                </label>
+                <label>或直接粘贴内容
+                  <textarea id="importContent" rows="8" placeholder="支持粘贴标准 ExamFlow JSON 题库包或 Markdown 题库文本"></textarea>
+                </label>
+                <button class="btn btn-primary" type="submit">合并导入（保留已有进度）</button>
+              </form>
+              <div id="importResult" class="toast-inline" hidden></div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- 悬浮草稿板弹窗（刷题时随时打开演算） -->
+    <div class="pad-drawer" id="padDrawer" hidden>
+      <div class="pad-drawer-header">
+        <strong>✏️ 演算草稿板</strong>
+        <div class="pad-tools">
+          <button class="pad-chip active" data-drawer-color="#111827" style="background:#111827;"></button>
+          <button class="pad-chip" data-drawer-color="#2563eb" style="background:#2563eb;"></button>
+          <button class="pad-chip" data-drawer-color="#dc2626" style="background:#dc2626;"></button>
+          <button class="btn btn-ghost btn-sm" id="drawerEraser">橡皮</button>
+          <button class="btn btn-ghost btn-sm" id="drawerUndo">撤销</button>
+          <button class="btn btn-danger btn-sm" id="drawerClear">清空</button>
+          <button class="btn btn-primary btn-sm" id="drawerClose">收起</button>
+        </div>
+      </div>
+      <div class="canvas-stage drawer-canvas paper-grid">
+        <canvas id="drawerScratchCanvas"></canvas>
+      </div>
+    </div>
+
+    <!-- 手机端底部导航栏 -->
+    <nav class="mobile-nav" id="mobileNav">
+      <button class="m-nav-item active" data-view="dashboard"><span>📊</span>总览</button>
+      <button class="m-nav-item" data-view="practice"><span>✍️</span>刷题</button>
+      <button class="m-nav-item" data-view="scratchpad"><span>📝</span>草稿</button>
+      <button class="m-nav-item" data-view="mistakes"><span>🧠</span>错题</button>
+      <button class="m-nav-item" data-view="flashcards"><span>🗂️</span>卡片</button>
+    </nav>
+  </div>
+
+  <div class="toast" id="toast" hidden></div>
+  <script>window.__EXAMFLOW_OFFLINE__ = true;window.__EXAMFLOW_SEED__ = {"subject": {"name": "高等数学", "code": "MATH101", "color": "#4f46e5", "exam_date": "2027-01-15", "description": "来源于《高等数学》总复习题(26）.doc（共 81 道真题：判断 20 / 单选 30 / 填空 14 / 多选 17，含分步解析与高频公式卡）"}, "chapters": ["一、判断题（20题）", "二、单选题（30题）", "三、填空题（14题）", "四、多选题（17题）"], "questions": [{"external_key": "tf-01", "chapter": "一、判断题（20题）", "q_type": "判断题", "difficulty": 1, "stem_md": "函数 $y = \\sin[\\ln(x^2 + 3)]$ 的复合过程是 $y = \\sin u$，$u = \\ln t$，$t = x^2 + 3$。", "options": ["√ 正确", "× 错误"], "answer_md": "√", "steps": ["由外向内拆解函数结构：最外层是正弦函数 $y = \\sin u$。", "中间层是对数函数 $u = \\ln t$。", "最内层是二次函数 $t = x^2 + 3$，回代后正好为 $y = \\sin[\\ln(x^2 + 3)]$，复合过程正确。"], "tags": ["复合函数"], "source": "《高等数学》总复习题(26）.doc"}, {"external_key": "tf-02", "chapter": "一、判断题（20题）", "q_type": "判断题", "difficulty": 1, "stem_md": "无限个无穷小的乘积仍是无穷小。", "options": ["√ 正确", "× 错误"], "answer_md": "×", "steps": ["性质只对**有限个**无穷小的乘积成立。", "无限个无穷小相乘的结果不确定（例如 $\\lim_{n\\to\\infty} \\prod_{k=1}^{n} \\frac{1}{n}$ 虽为 0，但无限乘积可结合放大因子而不再是无穷小，如教材反例）。"], "tags": ["无穷小"], "source": "《高等数学》总复习题(26）.doc"}, {"external_key": "tf-03", "chapter": "一、判断题（20题）", "q_type": "判断题", "difficulty": 2, "stem_md": "当 $x \\to 6$ 时，$x^2 - 5x - 6$ 是 $6 - x$ 的同阶无穷小。", "options": ["√ 正确", "× 错误"], "answer_md": "√", "steps": ["将分子因式分解：$x^2 - 5x - 6 = (x - 6)(x + 1)$。", "计算比值极限：$\\lim_{x\\to 6} \\frac{x^2 - 5x - 6}{6 - x} = \\lim_{x\\to 6} \\frac{(x - 6)(x + 1)}{-(x - 6)} = \\lim_{x\\to 6} -(x + 1) = -7$。", "因为比值极限为非零有限常数 $-7$，所以二者为同阶无穷小。"], "tags": ["无穷小比较", "同阶"], "source": "《高等数学》总复习题(26）.doc"}, {"external_key": "tf-04", "chapter": "一、判断题（20题）", "q_type": "判断题", "difficulty": 1, "stem_md": "若极限 $\\lim_{x\\to x_0} f(x)$ 存在，且 $f(x)$ 在 $x = x_0$ 处有定义，则函数 $f(x)$ 在 $x_0$ 处连续。", "options": ["√ 正确", "× 错误"], "answer_md": "×", "steps": ["函数在 $x_0$ 处连续需要三个条件：有定义、极限存在、**且极限值等于该点函数值**。", "题干缺少关键条件 $\\lim_{x\\to x_0} f(x) = f(x_0)$（若不相等则为可去间断点）。"], "tags": ["连续性"], "source": "《高等数学》总复习题(26）.doc"}, {"external_key": "tf-05", "chapter": "一、判断题（20题）", "q_type": "判断题", "difficulty": 1, "stem_md": "函数可导就一定连续，但是函数连续则不一定可导。", "options": ["√ 正确", "× 错误"], "answer_md": "√", "steps": ["可导必连续是微分学基本定理。", "连续不一定可导，经典反例：$f(x) = |x|$ 在 $x = 0$ 处连续但不可导。"], "tags": ["可导与连续"], "source": "《高等数学》总复习题(26）.doc"}, {"external_key": "tf-06", "chapter": "一、判断题（20题）", "q_type": "判断题", "difficulty": 1, "stem_md": "$[u(x)\\cdot v(x)]' = u'(x)\\cdot v'(x)$。", "options": ["√ 正确", "× 错误"], "answer_md": "×", "steps": ["正确的乘积求导法则是：$[u(x)v(x)]' = u'(x)v(x) + u(x)v'(x)$。", "不能把乘积的导数直接拆成导数的乘积。"], "tags": ["求导法则"], "source": "《高等数学》总复习题(26）.doc"}, {"external_key": "tf-07", "chapter": "一、判断题（20题）", "q_type": "判断题", "difficulty": 2, "stem_md": "$\\left(\\frac{e^x}{x^2}\\right)' = \\frac{xe^x - 2e^x}{x^3}$。", "options": ["√ 正确", "× 错误"], "answer_md": "√", "steps": ["应用商的求导法则：$\\left(\\frac{u}{v}\\right)' = \\frac{u'v - uv'}{v^2}$。", "代入 $u = e^x, v = x^2$：$\\frac{e^x \\cdot x^2 - e^x \\cdot 2x}{x^4} = \\frac{x(xe^x - 2e^x)}{x^4} = \\frac{xe^x - 2e^x}{x^3}$。"], "tags": ["商的求导"], "source": "《高等数学》总复习题(26）.doc"}, {"external_key": "tf-08", "chapter": "一、判断题（20题）", "q_type": "判断题", "difficulty": 1, "stem_md": "$dy \\approx \\Delta y$ 的前提条件是 $|\\Delta x|$ 很小。", "options": ["√ 正确", "× 错误"], "answer_md": "√", "steps": ["可微时 $\\Delta y = dy + o(\\Delta x)$。", "只有当 $|\\Delta x|$ 很小时，高阶无穷小 $o(\\Delta x)$ 才能忽略，从而近似 $dy \\approx \\Delta y$。"], "tags": ["微分"], "source": "《高等数学》总复习题(26）.doc"}, {"external_key": "tf-09", "chapter": "一、判断题（20题）", "q_type": "判断题", "difficulty": 1, "stem_md": "极大值不一定是最大值。", "options": ["√ 正确", "× 错误"], "answer_md": "√", "steps": ["极大值是局部概念（邻域内最大），最大值是全局概念（整个定义域/闭区间内最大），两者不等价。"], "tags": ["极值与最值"], "source": "《高等数学》总复习题(26）.doc"}, {"external_key": "tf-10", "chapter": "一、判断题（20题）", "q_type": "判断题", "difficulty": 1, "stem_md": "函数导数等于零的点不一定是函数的极值点。", "options": ["√ 正确", "× 错误"], "answer_md": "√", "steps": ["导数为 0 的点称为驻点，只是极值点的必要条件（对可导函数）。", "反例：$y = x^3$ 在 $x = 0$ 处 $y'(0) = 0$，但它是拐点而非极值点。"], "tags": ["驻点", "极值"], "source": "《高等数学》总复习题(26）.doc"}, {"external_key": "tf-11", "chapter": "一、判断题（20题）", "q_type": "判断题", "difficulty": 2, "stem_md": "曲线 $y = x^5$ 的极大值点为 $(0,0)$。", "options": ["√ 正确", "× 错误"], "answer_md": "×", "steps": ["求一阶导数：$y' = 5x^4 \\ge 0$ 恒成立。", "函数在 $(-\\infty, +\\infty)$ 上单调递增，没有极大值点也没有极小值点。"], "tags": ["极值", "单调性"], "source": "《高等数学》总复习题(26）.doc"}, {"external_key": "tf-12", "chapter": "一、判断题（20题）", "q_type": "判断题", "difficulty": 2, "stem_md": "曲线 $y = x^5$ 无拐点。", "options": ["√ 正确", "× 错误"], "answer_md": "×", "steps": ["求二阶导数：$y'' = 20x^3$。", "当 $x < 0$ 时 $y'' < 0$，当 $x > 0$ 时 $y'' > 0$，凹凸性在 $x = 0$ 两侧发生改变。", "因此 $(0,0)$ 是曲线的拐点。"], "tags": ["拐点", "凹凸性"], "source": "《高等数学》总复习题(26）.doc"}, {"external_key": "tf-13", "chapter": "一、判断题（20题）", "q_type": "判断题", "difficulty": 1, "stem_md": "若 $F'(x) = f(x)$，则 $F(x) + 5$ 是 $f(x)$ 的原函数。", "options": ["√ 正确", "× 错误"], "answer_md": "√", "steps": ["求导验证：$[F(x) + 5]' = F'(x) + 0 = f(x)$。", "常数求导为 0，满足原函数定义。"], "tags": ["原函数"], "source": "《高等数学》总复习题(26）.doc"}, {"external_key": "tf-14", "chapter": "一、判断题（20题）", "q_type": "判断题", "difficulty": 1, "stem_md": "$\\int x^9\\,dx = \\frac{1}{10}x^{10} + C$", "options": ["√ 正确", "× 错误"], "answer_md": "√", "steps": ["套用幂函数积分公式 $\\int x^n\\,dx = \\frac{1}{n+1}x^{n+1} + C$（$n \\ne -1$）。", "取 $n = 9$ 即得 $\\frac{1}{10}x^{10} + C$。"], "tags": ["不定积分"], "source": "《高等数学》总复习题(26）.doc"}, {"external_key": "tf-15", "chapter": "一、判断题（20题）", "q_type": "判断题", "difficulty": 1, "stem_md": "$\\int f'(x)\\,dx = f(x) + C$", "options": ["√ 正确", "× 错误"], "answer_md": "√", "steps": ["不定积分与求导互为逆运算，先求导再积分会多出一个任意常数 $C$。"], "tags": ["不定积分性质"], "source": "《高等数学》总复习题(26）.doc"}, {"external_key": "tf-16", "chapter": "一、判断题（20题）", "q_type": "判断题", "difficulty": 1, "stem_md": "如果 $f'(x) = g'(x)$，则 $f(x)$ 与 $g(x)$ 只相差一个常数。", "options": ["√ 正确", "× 错误"], "answer_md": "√", "steps": ["构造辅助函数 $h(x) = f(x) - g(x)$，则 $h'(x) = 0$。", "在同一区间内导数恒为 0 的函数必为常数，故 $f(x) - g(x) = C$。"], "tags": ["原函数", "中值定理"], "source": "《高等数学》总复习题(26）.doc"}, {"external_key": "tf-17", "chapter": "一、判断题（20题）", "q_type": "判断题", "difficulty": 1, "stem_md": "$\\int_a^b f(x)\\,dx = f(b) - f(a)$", "options": ["√ 正确", "× 错误"], "answer_md": "×", "steps": ["牛顿-莱布尼茨公式是 $\\int_a^b f(x)\\,dx = F(b) - F(a)$，其中 $F(x)$ 是 $f(x)$ 的**原函数**，不是 $f(x)$ 本身。"], "tags": ["牛顿-莱布尼茨公式"], "source": "《高等数学》总复习题(26）.doc"}, {"external_key": "tf-18", "chapter": "一、判断题（20题）", "q_type": "判断题", "difficulty": 1, "stem_md": "$\\int_a^b f(x)\\,dx = \\int_b^a f(x)\\,dx$", "options": ["√ 正确", "× 错误"], "answer_md": "×", "steps": ["交换定积分的上下限，积分值要**变号**：$\\int_a^b f(x)\\,dx = -\\int_b^a f(x)\\,dx$。"], "tags": ["定积分性质"], "source": "《高等数学》总复习题(26）.doc"}, {"external_key": "tf-19", "chapter": "一、判断题（20题）", "q_type": "判断题", "difficulty": 1, "stem_md": "$\\left(\\int_0^{\\pi} \\sin^3 x\\,dx\\right)' = 0$", "options": ["√ 正确", "× 错误"], "answer_md": "√", "steps": ["定积分 $\\int_0^{\\pi} \\sin^3 x\\,dx$ 的结果是一个确定的常数。", "任何常数的导数都为 $0$。"], "tags": ["定积分", "求导"], "source": "《高等数学》总复习题(26）.doc"}, {"external_key": "tf-20", "chapter": "一、判断题（20题）", "q_type": "判断题", "difficulty": 2, "stem_md": "$\\int_{-5}^{5} (x\\cos x + 2)\\,dx = 20$", "options": ["√ 正确", "× 错误"], "answer_md": "√", "steps": ["积分区间 $[-5, 5]$ 关于原点对称。", "$x\\cos x$ 是奇函数（奇×偶=奇），其在对称区间上的积分为 $0$。", "剩余 $\\int_{-5}^{5} 2\\,dx = 2 \\times [5 - (-5)] = 20$。"], "tags": ["奇偶函数定积分"], "source": "《高等数学》总复习题(26）.doc"}, {"external_key": "sc-01", "chapter": "二、单选题（30题）", "q_type": "选择题", "difficulty": 1, "stem_md": "函数 $y = \\sqrt{x - 2}$ 的定义域为（ ）。", "options": ["A. $[2,+\\infty)$", "B. $(2,+\\infty)$", "C. $(1,2)$", "D. $[1,2]$"], "answer_md": "A", "steps": ["偶次根号下的表达式必须非负：$x - 2 \\ge 0$。", "解得 $x \\ge 2$，即区间 $[2, +\\infty)$。"], "tags": ["定义域"], "source": "《高等数学》总复习题(26）.doc"}, {"external_key": "sc-02", "chapter": "二、单选题（30题）", "q_type": "选择题", "difficulty": 1, "stem_md": "函数 $\\lim_{x\\to 1} \\frac{x^2 - 3x + 2}{x - 1}$ 的极限为（ ）。", "options": ["A. $0$", "B. $1$", "C. $-1$", "D. $\\infty$"], "answer_md": "C", "steps": ["代入 $x=1$ 得 $\\frac{0}{0}$ 型未定式。", "分子因式分解：$x^2 - 3x + 2 = (x - 1)(x - 2)$。", "约去公因子 $(x - 1)$：$\\lim_{x\\to 1}(x - 2) = 1 - 2 = -1$。"], "tags": ["极限", "因式分解"], "source": "《高等数学》总复习题(26）.doc"}, {"external_key": "sc-03", "chapter": "二、单选题（30题）", "q_type": "选择题", "difficulty": 1, "stem_md": "函数 $\\lim_{x\\to \\infty} \\frac{x^2 + 2x + 1}{x^2 - 1}$ 的极限为（ ）。", "options": ["A. $1$", "B. $0$", "C. $-1$", "D. $\\infty$"], "answer_md": "A", "steps": ["属于 $\\frac{\\infty}{\\infty}$ 型，分子分母同除以最高次项 $x^2$。", "原式 $= \\lim_{x\\to\\infty} \\frac{1 + 2/x + 1/x^2}{1 - 1/x^2} = \\frac{1}{1} = 1$。"], "tags": ["抓大头", "极限"], "source": "《高等数学》总复习题(26）.doc"}, {"external_key": "sc-04", "chapter": "二、单选题（30题）", "q_type": "选择题", "difficulty": 2, "stem_md": "极限 $\\lim_{x\\to\\infty} \\left(1 - \\frac{2}{x}\\right)^x$ 等于（ ）。", "options": ["A. $e$", "B. $1$", "C. $0$", "D. $e^{-2}$"], "answer_md": "D", "steps": ["套用第二个重要极限 $\\lim_{t\\to\\infty} \\left(1 + \\frac{1}{t}\\right)^t = e$。", "改写原式：$\\left[\\left(1 + \\frac{1}{-x/2}\\right)^{-x/2}\\right]^{-2} \\to e^{-2}$。"], "tags": ["重要极限"], "source": "《高等数学》总复习题(26）.doc"}, {"external_key": "sc-05", "chapter": "二、单选题（30题）", "q_type": "选择题", "difficulty": 1, "stem_md": "极限 $\\lim_{x\\to 0} \\frac{\\sin^2 x}{4x}$ 等于（ ）。", "options": ["A. $\\frac{\\pi}{2}$", "B. $1$", "C. $0$", "D. $\\infty$"], "answer_md": "C", "steps": ["拆分：$\\lim_{x\\to 0} \\frac{\\sin x}{x} \\cdot \\frac{\\sin x}{4}$。", "利用 $\\lim_{x\\to 0} \\frac{\\sin x}{x} = 1$ 和 $\\lim_{x\\to 0} \\sin x = 0$，结果为 $1 \\times 0 = 0$。"], "tags": ["重要极限", "等价无穷小"], "source": "《高等数学》总复习题(26）.doc"}, {"external_key": "sc-06", "chapter": "二、单选题（30题）", "q_type": "选择题", "difficulty": 2, "stem_md": "极限 $\\lim_{x\\to 0} \\frac{e^{2x} - 1}{\\ln(1 + 2x)}$ 等于（ ）。", "options": ["A. $2$", "B. $1$", "C. $0$", "D. $\\infty$"], "answer_md": "B", "steps": ["当 $x \\to 0$ 时，使用等价无穷小替换：$e^{2x} - 1 \\sim 2x$，$\\ln(1 + 2x) \\sim 2x$。", "原式 $= \\lim_{x\\to 0} \\frac{2x}{2x} = 1$。"], "tags": ["等价无穷小"], "source": "《高等数学》总复习题(26）.doc"}, {"external_key": "sc-07", "chapter": "二、单选题（30题）", "q_type": "选择题", "difficulty": 1, "stem_md": "函数 $y = 3x^4 - 2$ 在点 $(1, 1)$ 处的切线斜率为（ ）。", "options": ["A. $2$", "B. $12$", "C. $1$", "D. $-1$"], "answer_md": "B", "steps": ["切线斜率等于该点的一阶导数：$y' = 12x^3$。", "代入 $x = 1$：$y'(1) = 12 \\times 1^3 = 12$。"], "tags": ["导数几何意义", "切线斜率"], "source": "《高等数学》总复习题(26）.doc"}, {"external_key": "sc-08", "chapter": "二、单选题（30题）", "q_type": "选择题", "difficulty": 1, "stem_md": "$y = x^4 + 2\\sin x - e^2$ 的导数为（ ）。", "options": ["A. $y' = 5x^4 + 2\\cos x - \\frac{1}{x}$", "B. $y' = 4x^3 + 2\\cos x$", "C. $y' = 5x^4 - 2\\cos x - \\frac{1}{x}$", "D. $y' = 4x^3 + 2\\cos x - e^2$"], "answer_md": "B", "steps": ["逐项求导：$(x^4)' = 4x^3$，$(2\\sin x)' = 2\\cos x$。", "注意 $e^2$ 是常数，常数的导数为 $0$！故 $y' = 4x^3 + 2\\cos x$。"], "tags": ["基本求导"], "source": "《高等数学》总复习题(26）.doc"}, {"external_key": "sc-09", "chapter": "二、单选题（30题）", "q_type": "选择题", "difficulty": 1, "stem_md": "求复合函数 $y = \\cos(\\ln x)$ 的导数（ ）。", "options": ["A. $y' = -\\sin(\\ln x)\\cdot \\frac{1}{x}$", "B. $y' = \\frac{1}{\\cos x}$", "C. $y' = \\frac{1}{\\sin x}$", "D. $y' = \\frac{1}{\\cos x}(\\sin x)$"], "answer_md": "A", "steps": ["应用链式法则：先对外层 $\\cos u$ 求导得 $-\\sin u$。", "再乘以内层 $\\ln x$ 的导数 $\\frac{1}{x}$，得到 $y' = -\\sin(\\ln x)\\cdot\\frac{1}{x}$。"], "tags": ["复合函数求导"], "source": "《高等数学》总复习题(26）.doc"}, {"external_key": "sc-10", "chapter": "二、单选题（30题）", "q_type": "选择题", "difficulty": 2, "stem_md": "求参数方程函数 $\\begin{cases} x = \\sin t \\\\ y = -t^2 \\end{cases}$ 的导数 $\\frac{dy}{dx}$（ ）。", "options": ["A. $\\frac{dy}{dx} = \\frac{\\cos t}{2t}$", "B. $\\frac{dy}{dx} = -\\frac{2t}{\\cos t}$", "C. $\\frac{dy}{dx} = \\frac{2t}{\\cos t}$", "D. $\\frac{dy}{dx} = -\\frac{\\cos t}{2t}$"], "answer_md": "B", "steps": ["参数方程求导公式：$\\frac{dy}{dx} = \\frac{y'(t)}{x'(t)}$。", "计算 $y'(t) = -2t$，$x'(t) = \\cos t$。", "代入得 $\\frac{dy}{dx} = -\\frac{2t}{\\cos t}$。"], "tags": ["参数方程求导"], "source": "《高等数学》总复习题(26）.doc"}, {"external_key": "sc-11", "chapter": "二、单选题（30题）", "q_type": "选择题", "difficulty": 2, "stem_md": "求 $y = 2e^{-x^2}$ 的二阶导数（ ）。", "options": ["A. $y'' = -4e^{-x^2} + 8x^2 e^{-x^2}$", "B. $y'' = 2e^{-x^2} + 4x^2 e^{-x^2}$", "C. $y'' = -2e^{-x^2} - 4x^2 e^{-x^2}$", "D. $y'' = 2e^{-x^2} - 4x^2 e^{-x^2}$"], "answer_md": "A", "steps": ["先求一阶导数：$y' = 2e^{-x^2} \\cdot (-2x) = -4xe^{-x^2}$。", "再对 $y'$ 使用乘积求导：$y'' = -4e^{-x^2} + (-4x)e^{-x^2}(-2x) = -4e^{-x^2} + 8x^2 e^{-x^2}$。"], "tags": ["二阶导数"], "source": "《高等数学》总复习题(26）.doc"}, {"external_key": "sc-12", "chapter": "二、单选题（30题）", "q_type": "选择题", "difficulty": 1, "stem_md": "求函数 $y = x\\cos x$ 的微分 $dy$（ ）。", "options": ["A. $dy = (\\sin x + x\\cos x)dx$", "B. $dy = (\\cos x - x\\sin x)dx$", "C. $dy = \\sin x - x\\cos x$", "D. $dy = \\sin x + x\\cos x$"], "answer_md": "B", "steps": ["先求导数：$y' = 1\\cdot\\cos x + x(-\\sin x) = \\cos x - x\\sin x$。", "微分 $dy = y'dx = (\\cos x - x\\sin x)dx$（千万别漏掉最后的 $dx$）。"], "tags": ["微分"], "source": "《高等数学》总复习题(26）.doc"}, {"external_key": "sc-13", "chapter": "二、单选题（30题）", "q_type": "选择题", "difficulty": 2, "stem_md": "$\\lim_{x\\to 0} \\frac{e^{2x} - 1}{x^2 - x} =$（ ）。", "options": ["A. $-1$", "B. $-2$", "C. $0$", "D. $1$"], "answer_md": "B", "steps": ["分子使用等价无穷小 $e^{2x} - 1 \\sim 2x$，分母提取公因子 $x(x - 1)$。", "原式 $= \\lim_{x\\to 0} \\frac{2x}{x(x - 1)} = \\lim_{x\\to 0} \\frac{2}{x - 1} = -2$。"], "tags": ["极限", "等价无穷小"], "source": "《高等数学》总复习题(26）.doc"}, {"external_key": "sc-14", "chapter": "二、单选题（30题）", "q_type": "选择题", "difficulty": 2, "stem_md": "函数 $f(x) = x^3 - 12x$ 为增函数的区间是（ ）。", "options": ["A. $(-\\infty, -2) \\cup (2, +\\infty)$", "B. $(-1, +\\infty)$", "C. $(-\\infty, 1)$", "D. $(-1, 1)$"], "answer_md": "A", "steps": ["求导：$f'(x) = 3x^2 - 12 = 3(x - 2)(x + 2)$。", "令 $f'(x) > 0$，解得 $x < -2$ 或 $x > 2$，即 $(-\\infty, -2) \\cup (2, +\\infty)$。"], "tags": ["单调区间"], "source": "《高等数学》总复习题(26）.doc"}, {"external_key": "sc-15", "chapter": "二、单选题（30题）", "q_type": "选择题", "difficulty": 1, "stem_md": "曲线 $y = \\frac{x + 5}{x - 2}$ 的水平渐近线方程为（ ）。", "options": ["A. $y = 3$", "B. $y = 2$", "C. $y = 5$", "D. $y = 1$"], "answer_md": "D", "steps": ["水平渐近线由 $x \\to \\infty$ 时的极限决定。", "$\\lim_{x\\to\\infty} \\frac{x + 5}{x - 2} = 1$，因此水平渐近线为 $y = 1$。"], "tags": ["渐近线"], "source": "《高等数学》总复习题(26）.doc"}, {"external_key": "sc-16", "chapter": "二、单选题（30题）", "q_type": "选择题", "difficulty": 2, "stem_md": "函数 $f(x) = x^3 - 6x$ 为凸图形的区间是（ ）。", "options": ["A. $(-\\infty, 0)$", "B. $(0, +\\infty)$", "C. $(-\\infty, -1) \\cup (1, +\\infty)$", "D. $(-1, 1)$"], "answer_md": "A", "steps": ["求二阶导数：$f'(x) = 3x^2 - 6$，$f''(x) = 6x$。", "按国内教材常见定义，上凸区间满足 $f''(x) < 0$，即 $x < 0$，区间为 $(-\\infty, 0)$。"], "tags": ["凹凸性"], "source": "《高等数学》总复习题(26）.doc"}, {"external_key": "sc-17", "chapter": "二、单选题（30题）", "q_type": "选择题", "difficulty": 2, "stem_md": "函数 $f(x) = x^3 - 12x$ 的极大值为（ ）。", "options": ["A. $12$", "B. $-2$", "C. $16$", "D. $3$"], "answer_md": "C", "steps": ["求导并令 $f'(x) = 3x^2 - 12 = 0$，得驻点 $x = -2$ 和 $x = 2$。", "二阶导数 $f''(x) = 6x$，$f''(-2) = -12 < 0$，故 $x = -2$ 处取得极大值。", "代入计算极大值：$f(-2) = (-2)^3 - 12(-2) = -8 + 24 = 16$。"], "tags": ["极大值"], "source": "《高等数学》总复习题(26）.doc"}, {"external_key": "sc-18", "chapter": "二、单选题（30题）", "q_type": "选择题", "difficulty": 2, "stem_md": "函数 $f(x) = 3x^2 - x^3$ 在区间 $[-1, 4]$ 的最小值为（ ）。", "options": ["A. $-16$", "B. $-24$", "C. $-2$", "D. $-4$"], "answer_md": "A", "steps": ["求导：$f'(x) = 6x - 3x^2 = 3x(2 - x)$，驻点为 $x = 0$ 与 $x = 2$（均在 $[-1,4]$ 内）。", "比较端点与驻点函数值：$f(-1)=4$，$f(0)=0$，$f(2)=4$，$f(4)=48-64=-16$。", "最小值为 $-16$。"], "tags": ["闭区间最值"], "source": "《高等数学》总复习题(26）.doc"}, {"external_key": "sc-19", "chapter": "二、单选题（30题）", "q_type": "选择题", "difficulty": 1, "stem_md": "$\\int \\frac{1}{\\sqrt{1 - x^2}}\\,dx =$（ ）。", "options": ["A. $\\arctan x + C$", "B. $\\arctan x$", "C. $\\arcsin x + C$", "D. $\\arcsin x$"], "answer_md": "C", "steps": ["因为 $(\\arcsin x)' = \\frac{1}{\\sqrt{1 - x^2}}$。", "不定积分结果必须加上任意常数 $+ C$，故选 $\\arcsin x + C$。"], "tags": ["基本积分公式"], "source": "《高等数学》总复习题(26）.doc"}, {"external_key": "sc-20", "chapter": "二、单选题（30题）", "q_type": "选择题", "difficulty": 2, "stem_md": "$\\int (x^3 + 3^x + 2\\sec^2 x - 4e^x)\\,dx =$（ ）。", "options": ["A. $\\frac{x^3}{\\ln x} + \\frac{3^x}{\\ln 3} + 2\\tan x - 4e^x + C$", "B. $3x^2 + x\\cdot 3^{x-1}\\ln 3 + 2\\tan x - 4e^x + C$", "C. $\\frac{1}{4}x^4 + \\frac{3^x}{\\ln 3} + 2\\tan x - 4e^x + C$", "D. $3x^2 + 3^x\\ln 3 + 2\\tan x - 4e^x + C$"], "answer_md": "C", "steps": ["逐项积分：$\\int x^3\\,dx = \\frac{1}{4}x^4$，$\\int 3^x\\,dx = \\frac{3^x}{\\ln 3}$。", "$\\int 2\\sec^2 x\\,dx = 2\\tan x$，$\\int (-4e^x)\\,dx = -4e^x$，最后加上 $+C$。"], "tags": ["基本积分公式"], "source": "《高等数学》总复习题(26）.doc"}, {"external_key": "sc-21", "chapter": "二、单选题（30题）", "q_type": "选择题", "difficulty": 2, "stem_md": "$\\int (1 - 3x)^5\\,dx =$（ ）。", "options": ["A. $\\frac{1}{18}(1 - 3x)^6 + C$", "B. $-\\frac{1}{18}(1 - 3x)^6 + C$", "C. $\\frac{1}{6}(1 - 3x)^6 + C$", "D. $-\\frac{1}{6}(1 - 3x)^6 + C$"], "answer_md": "B", "steps": ["凑微分：令 $u = 1 - 3x$，则 $du = -3dx$，$dx = -\\frac{1}{3}du$。", "原式 $= -\\frac{1}{3}\\int u^5\\,du = -\\frac{1}{3}\\cdot\\frac{u^6}{6} + C = -\\frac{1}{18}(1 - 3x)^6 + C$。"], "tags": ["凑微分"], "source": "《高等数学》总复习题(26）.doc"}, {"external_key": "sc-22", "chapter": "二、单选题（30题）", "q_type": "选择题", "difficulty": 2, "stem_md": "$\\int x\\sqrt{x^2 - 8}\\,dx =$（ ）。", "options": ["A. $\\frac{1}{3}(x^2 - 8)^{\\frac{3}{2}} + C$", "B. $\\frac{1}{6}(x^2 - 8)^{\\frac{3}{2}} + C$", "C. $\\frac{1}{3}(x^2 - 8)^{\\frac{2}{3}} + C$", "D. $\\frac{1}{6}(x^2 - 8)^{\\frac{2}{3}} + C$"], "answer_md": "A", "steps": ["凑微分：$x\\,dx = \\frac{1}{2}d(x^2 - 8)$。", "原式 $= \\frac{1}{2}\\int (x^2 - 8)^{1/2}\\,d(x^2 - 8) = \\frac{1}{2}\\cdot\\frac{2}{3}(x^2 - 8)^{3/2} + C = \\frac{1}{3}(x^2 - 8)^{3/2} + C$。"], "tags": ["第一类换元法"], "source": "《高等数学》总复习题(26）.doc"}, {"external_key": "sc-23", "chapter": "二、单选题（30题）", "q_type": "选择题", "difficulty": 3, "stem_md": "$\\int \\frac{2}{1 + \\sqrt[3]{x}}\\,dx =$（ ）。", "options": ["A. $\\frac{3}{2}x^{\\frac{2}{3}} - 3x^{\\frac{1}{3}} + 3\\ln|x^{\\frac{1}{3}} + 1|$", "B. $\\frac{3}{2}x^{\\frac{2}{3}} - 3x^{\\frac{1}{3}} + 3\\ln(x^{\\frac{1}{3}} + 1) + C$", "C. $3x^{\\frac{2}{3}} - 6x^{\\frac{1}{3}} + 6\\ln|x^{\\frac{1}{3}} + 1| + C$", "D. $\\frac{3}{2}x^{\\frac{2}{3}} - 3x^{\\frac{1}{3}} + 3\\ln(x^{\\frac{1}{3}} + 1)$"], "answer_md": "C", "steps": ["根式换元：令 $t = \\sqrt[3]{x}$，则 $x = t^3$，$dx = 3t^2\\,dt$。", "原式 $= \\int \\frac{2\\cdot 3t^2}{1 + t}\\,dt = 6\\int \\frac{t^2 - 1 + 1}{t + 1}\\,dt = 6\\int \\left(t - 1 + \\frac{1}{t + 1}\\right)dt$。", "逐项积分得 $6\\left(\\frac{1}{2}t^2 - t + \\ln|t+1|\\right) + C = 3x^{2/3} - 6x^{1/3} + 6\\ln|x^{1/3}+1| + C$。"], "tags": ["第二类换元法", "根式换元"], "source": "《高等数学》总复习题(26）.doc"}, {"external_key": "sc-24", "chapter": "二、单选题（30题）", "q_type": "选择题", "difficulty": 2, "stem_md": "$\\int 2xe^x\\,dx =$（ ）。", "options": ["A. $2xe^x - 2e^x + C$", "B. $-xe^x + e^x + C$", "C. $2xe^x + 2e^x + C$", "D. $xe^x + e^x$"], "answer_md": "A", "steps": ["分部积分：$\\int u\\,dv = uv - \\int v\\,du$，令 $u = 2x, dv = e^x dx$。", "原式 $= 2xe^x - \\int 2e^x\\,dx = 2xe^x - 2e^x + C$。"], "tags": ["分部积分法"], "source": "《高等数学》总复习题(26）.doc"}, {"external_key": "sc-25", "chapter": "二、单选题（30题）", "q_type": "选择题", "difficulty": 1, "stem_md": "求定积分：$\\int_1^3 \\frac{1}{x}\\,dx$", "options": ["A. $\\ln 3$", "B. $0$", "C. $3$", "D. $1$"], "answer_md": "A", "steps": ["原函数为 $\\ln|x|$。", "代入上下限：$\\ln 3 - \\ln 1 = \\ln 3 - 0 = \\ln 3$。"], "tags": ["定积分计算"], "source": "《高等数学》总复习题(26）.doc"}, {"external_key": "sc-26", "chapter": "二、单选题（30题）", "q_type": "选择题", "difficulty": 1, "stem_md": "求定积分：$\\int_0^1 (2x + 3)\\,dx$", "options": ["A. $-2$", "B. $-1$", "C. $0$", "D. $4$"], "answer_md": "D", "steps": ["原函数为 $x^2 + 3x$。", "代入上下限：$(1^2 + 3\\cdot 1) - 0 = 4$。"], "tags": ["定积分计算"], "source": "《高等数学》总复习题(26）.doc"}, {"external_key": "sc-27", "chapter": "二、单选题（30题）", "q_type": "选择题", "difficulty": 1, "stem_md": "求由曲线 $y = x^3$ 与直线 $x = 0$，$x = 2$ 及 $x$ 轴所围成的曲边梯形的面积（ ）。", "options": ["A. $\\frac{7}{3}$", "B. $\\frac{1}{3}$", "C. $3$", "D. $4$"], "answer_md": "D", "steps": ["在 $[0, 2]$ 上 $x^3 \\ge 0$，面积 $S = \\int_0^2 x^3\\,dx$。", "计算：$\\left[\\frac{1}{4}x^4\\right]_0^2 = \\frac{16}{4} - 0 = 4$。"], "tags": ["定积分几何应用", "面积"], "source": "《高等数学》总复习题(26）.doc"}, {"external_key": "sc-28", "chapter": "二、单选题（30题）", "q_type": "选择题", "difficulty": 1, "stem_md": "求定积分：$\\int_0^2 e^x\\,dx$", "options": ["A. $\\frac{1}{2}(e^4 - 1)$", "B. $e^2$", "C. $e^2 - 1$", "D. $1$"], "answer_md": "C", "steps": ["$e^x$ 的原函数仍是 $e^x$。", "代入上下限：$e^2 - e^0 = e^2 - 1$。"], "tags": ["定积分计算"], "source": "《高等数学》总复习题(26）.doc"}, {"external_key": "sc-29", "chapter": "二、单选题（30题）", "q_type": "选择题", "difficulty": 2, "stem_md": "求定积分：$\\int_0^1 xe^x\\,dx$", "options": ["A. $e$", "B. $1$", "C. $e - 1$", "D. $0$"], "answer_md": "B", "steps": ["分部积分：$\\int_0^1 x\\,d(e^x) = [xe^x]_0^1 - \\int_0^1 e^x\\,dx$。", "$= (e - 0) - (e - 1) = 1$。", "【易错提醒】原卷末尾速查串曾误写为 B/C 混排，请以严格推导值 $1$（选 B）为准。"], "tags": ["分部积分", "定积分"], "source": "《高等数学》总复习题(26）.doc"}, {"external_key": "sc-30", "chapter": "二、单选题（30题）", "q_type": "选择题", "difficulty": 2, "stem_md": "求广义积分：$\\int_1^{+\\infty} \\frac{dx}{x^6}$", "options": ["A. $\\frac{1}{4}$", "B. $\\frac{1}{5}$", "C. $1$", "D. 不存在（发散）"], "answer_md": "B", "steps": ["按无穷限反常积分定义计算：$\\lim_{b\\to +\\infty} \\left[-\\frac{1}{5x^5}\\right]_1^b$。", "$= \\lim_{b\\to +\\infty} \\left(-\\frac{1}{5b^5} + \\frac{1}{5}\\right) = \\frac{1}{5}$。"], "tags": ["广义积分", "反常积分"], "source": "《高等数学》总复习题(26）.doc"}, {"external_key": "fb-01", "chapter": "三、填空题（14题）", "q_type": "填空题", "difficulty": 2, "stem_md": "若 $(1, -4)$ 是曲线 $y = 2ax^3 - bx^2$ 的拐点，则 $a =$ ________。", "options": [], "answer_md": "1", "steps": ["拐点在曲线上：$f(1) = 2a - b = -4$。", "拐点处二阶导数为 0：$y'' = 12ax - 2b$，代入 $x=1$ 得 $12a - 2b = 0 \\Rightarrow b = 6a$。", "联立解得 $2a - 6a = -4 \\Rightarrow -4a = -4 \\Rightarrow a = 1$。"], "tags": ["拐点"], "source": "《高等数学》总复习题(26）.doc"}, {"external_key": "fb-02", "chapter": "三、填空题（14题）", "q_type": "填空题", "difficulty": 1, "stem_md": "若 $\\int_0^b x^2\\,dx = 9$，则 $b =$ ________。", "options": [], "answer_md": "3", "steps": ["计算积分：$\\left[\\frac{1}{3}x^3\\right]_0^b = \\frac{b^3}{3} = 9$。", "解得 $b^3 = 27 \\Rightarrow b = 3$。"], "tags": ["定积分"], "source": "《高等数学》总复习题(26）.doc"}, {"external_key": "fb-03", "chapter": "三、填空题（14题）", "q_type": "填空题", "difficulty": 2, "stem_md": "$2\\int_{-1}^{2} |x|\\,dx =$ ________。", "options": [], "answer_md": "5", "steps": ["按绝对值零点 $x = 0$ 拆分：$|x|$ 在 $[-1,0]$ 上为 $-x$，在 $[0,2]$ 上为 $x$。", "$\\int_{-1}^{0}(-x)\\,dx = \\frac{1}{2}$，$\\int_{0}^{2} x\\,dx = 2$。", "原式 $= 2\\left(\\frac{1}{2} + 2\\right) = 5$。"], "tags": ["绝对值定积分"], "source": "《高等数学》总复习题(26）.doc"}, {"external_key": "fb-04", "chapter": "三、填空题（14题）", "q_type": "填空题", "difficulty": 1, "stem_md": "$\\lim_{x\\to 1} \\frac{x^2 + 2x - 3}{x^2 - 1} =$ ________。", "options": [], "answer_md": "2", "steps": ["因式分解：$\\frac{(x + 3)(x - 1)}{(x + 1)(x - 1)} = \\frac{x + 3}{x + 1}$。", "代入 $x = 1$：$\\frac{4}{2} = 2$。"], "tags": ["极限"], "source": "《高等数学》总复习题(26）.doc"}, {"external_key": "fb-05", "chapter": "三、填空题（14题）", "q_type": "填空题", "difficulty": 1, "stem_md": "$\\int 9\\,dx =$ ________。", "options": [], "answer_md": "9x + C", "steps": ["常数积分公式 $\\int k\\,dx = kx + C$。", "【提醒】原卷参考答案简写为 `9`，严谨写法应为 $9x + C$。"], "tags": ["不定积分"], "source": "《高等数学》总复习题(26）.doc"}, {"external_key": "fb-06", "chapter": "三、填空题（14题）", "q_type": "填空题", "difficulty": 2, "stem_md": "计算定积分 $\\int_{-1}^{1} (x^7 + 3x^2 + 3)\\,dx$ 的值是 ________。", "options": [], "answer_md": "8", "steps": ["对称区间 $[-1,1]$ 上奇函数 $x^7$ 的积分为 $0$。", "偶函数部分乘以 2：$2\\int_0^1 (3x^2 + 3)\\,dx = 2[x^3 + 3x]_0^1 = 2(1 + 3) = 8$。"], "tags": ["奇偶函数定积分"], "source": "《高等数学》总复习题(26）.doc"}, {"external_key": "fb-07", "chapter": "三、填空题（14题）", "q_type": "填空题", "difficulty": 2, "stem_md": "$\\lim_{x\\to +\\infty} \\frac{x^2}{x + e^x} =$ ________。", "options": [], "answer_md": "0", "steps": ["当 $x \\to +\\infty$ 时，指数函数 $e^x$ 的增长速度远快于任何幂函数 $x^2$。", "或连续两次使用洛必达法则：$\\lim_{x\\to+\\infty}\\frac{2x}{1 + e^x} = \\lim_{x\\to+\\infty}\\frac{2}{e^x} = 0$。"], "tags": ["洛必达法则", "增长速度"], "source": "《高等数学》总复习题(26）.doc"}, {"external_key": "fb-08", "chapter": "三、填空题（14题）", "q_type": "填空题", "difficulty": 1, "stem_md": "函数 $y = \\frac{1}{x - 1}$ 的垂直渐近线为 $x =$ ________。", "options": [], "answer_md": "1", "steps": ["分母为 0 的点 $x = 1$ 处，$\\lim_{x\\to 1} \\frac{1}{x - 1} = \\infty$。", "所以垂直渐近线为 $x = 1$。"], "tags": ["渐近线"], "source": "《高等数学》总复习题(26）.doc"}, {"external_key": "fb-09", "chapter": "三、填空题（14题）", "q_type": "填空题", "difficulty": 1, "stem_md": "函数 $y = x^2 - 2x + 3$ 的极小值点为 $x =$ ________。", "options": [], "answer_md": "1", "steps": ["求导：$y' = 2x - 2 = 0 \\Rightarrow x = 1$。", "二阶导数 $y'' = 2 > 0$，故 $x = 1$ 为极小值点。"], "tags": ["极值点"], "source": "《高等数学》总复习题(26）.doc"}, {"external_key": "fb-10", "chapter": "三、填空题（14题）", "q_type": "填空题", "difficulty": 1, "stem_md": "若 $f(x) = \\ln(1 + x^2)$，则 $f'(1) =$ ________。", "options": [], "answer_md": "1", "steps": ["求导：$f'(x) = \\frac{2x}{1 + x^2}$。", "代入 $x = 1$：$f'(1) = \\frac{2}{2} = 1$。"], "tags": ["复合函数求导"], "source": "《高等数学》总复习题(26）.doc"}, {"external_key": "fb-11", "chapter": "三、填空题（14题）", "q_type": "填空题", "difficulty": 1, "stem_md": "函数 $y = x^3 - 2x + 1$，则 $f''(1) =$ ________。", "options": [], "answer_md": "6", "steps": ["一阶导数 $y' = 3x^2 - 2$。", "二阶导数 $y'' = 6x$，代入 $x = 1$ 得 $6$。"], "tags": ["二阶导数"], "source": "《高等数学》总复习题(26）.doc"}, {"external_key": "fb-12", "chapter": "三、填空题（14题）", "q_type": "填空题", "difficulty": 1, "stem_md": "设 $f(x) = \\begin{cases} 2x + 3, & x \\le 1 \\\\ x^2 + 1, & x > 1 \\end{cases}$，则 $f(1) =$ ________。", "options": [], "answer_md": "5", "steps": ["因为 $x = 1$ 满足第一段条件 $x \\le 1$，所以代入 $2x + 3$。", "$f(1) = 2(1) + 3 = 5$。"], "tags": ["分段函数"], "source": "《高等数学》总复习题(26）.doc"}, {"external_key": "fb-13", "chapter": "三、填空题（14题）", "q_type": "填空题", "difficulty": 1, "stem_md": "极限 $\\lim_{n\\to\\infty} \\left(4 + \\frac{1}{n + 3}\\right) =$ ________。", "options": [], "answer_md": "4", "steps": ["当 $n \\to \\infty$ 时，$\\frac{1}{n + 3} \\to 0$。", "原式 $= 4 + 0 = 4$。"], "tags": ["数列极限"], "source": "《高等数学》总复习题(26）.doc"}, {"external_key": "fb-14", "chapter": "三、填空题（14题）", "q_type": "填空题", "difficulty": 2, "stem_md": "若 $f(x) = \\begin{cases} ax + 2, & x < 1 \\\\ 2x^2 + 3, & x \\ge 1 \\end{cases}$ 在点 $x = 1$ 处连续，则 $a =$ ________。", "options": [], "answer_md": "3", "steps": ["连续要求左极限 = 右极限 = 函数值。", "左极限 $\\lim_{x\\to 1^-}(ax + 2) = a + 2$；右极限及函数值 $f(1) = 2(1)^2 + 3 = 5$。", "解方程 $a + 2 = 5$ 得 $a = 3$。"], "tags": ["分段函数连续性"], "source": "《高等数学》总复习题(26）.doc"}, {"external_key": "mc-01", "chapter": "四、多选题（17题）", "q_type": "多选题", "difficulty": 1, "stem_md": "定积分 $\\int_0^1 (2x - 3)\\,dx$ 计算错误的是（ ）。", "options": ["A. $-1$", "B. $-2$", "C. $0$", "D. $3$"], "answer_md": "ACD", "steps": ["先正确计算定积分：$\\int_0^1 (2x - 3)\\,dx = [x^2 - 3x]_0^1 = 1 - 3 = -2$。", "题目问的是**计算错误的是**，所以除了 B（$-2$）以外的 A、C、D 都错。"], "tags": ["定积分计算"], "source": "《高等数学》总复习题(26）.doc"}, {"external_key": "mc-02", "chapter": "四、多选题（17题）", "q_type": "多选题", "difficulty": 2, "stem_md": "下列**不是**函数 $f(x) = x^3 - 3x$ 增区间的为（ ）。", "options": ["A. $(-\\infty, -1) \\cup (1, +\\infty)$", "B. $(-1, +\\infty)$", "C. $(-\\infty, 1)$", "D. $(-1, 1)$"], "answer_md": "BCD", "steps": ["求导：$f'(x) = 3x^2 - 3 = 3(x - 1)(x + 1)$。", "增区间为 $f'(x) > 0$，即 $(-\\infty, -1)$ 和 $(1, +\\infty)$（选项 A 表达了增区间集合）。", "B、C、D 都包含了减区间 $(-1, 1)$，因此都不是增区间。"], "tags": ["单调区间"], "source": "《高等数学》总复习题(26）.doc"}, {"external_key": "mc-03", "chapter": "四、多选题（17题）", "q_type": "多选题", "difficulty": 1, "stem_md": "下列积分公式正确的是（ ）。", "options": ["A. $\\int 0\\,dx = C$", "B. $\\int 1\\,dx = x + C$", "C. $\\int \\sin x\\,dx = -\\cos x + C$", "D. $\\int \\cos x\\,dx = -\\sin x + C$"], "answer_md": "ABC", "steps": ["D 错误：因为 $(\\sin x)' = \\cos x$，所以 $\\int \\cos x\\,dx = \\sin x + C$（没有负号）。", "A、B、C 全部正确。"], "tags": ["基本积分公式"], "source": "《高等数学》总复习题(26）.doc"}, {"external_key": "mc-04", "chapter": "四、多选题（17题）", "q_type": "多选题", "difficulty": 1, "stem_md": "关于不定积分的定义，下列说法正确的是（ ）。", "options": ["A. 函数 $f(x)$ 的不定积分是 $f(x)$ 的全体原函数", "B. 导数运算与积分运算互为逆运算", "C. $\\int F'(x)\\,dx = f(x)$", "D. 若 $F(x)$ 是 $f(x)$ 的一个原函数，则不定积分可表示为 $F(x)+C$（$C$ 为任意常数）"], "answer_md": "ABD", "steps": ["C 错误：$\\int F'(x)\\,dx = F(x) + C$，少了任意常数 $+C$ 且符号错写为 $f(x)$。", "A、B、D 均符合不定积分定义。"], "tags": ["不定积分定义"], "source": "《高等数学》总复习题(26）.doc"}, {"external_key": "mc-05", "chapter": "四、多选题（17题）", "q_type": "多选题", "difficulty": 1, "stem_md": "下列正确的是（ ）。", "options": ["A. $3x^2\\,dx = d(x^3)$", "B. $\\frac{1}{x}\\,dx = d(\\ln x + 5)$", "C. $\\cos x\\,dx = d(\\sin x - 2)$", "D. $\\sin x\\,dx = d(\\cos x)$"], "answer_md": "ABC", "steps": ["D 错误：因为 $d(\\cos x) = -\\sin x\\,dx$，少了一个负号。", "A、B、C 求微分后均与左侧一致。"], "tags": ["凑微分"], "source": "《高等数学》总复习题(26）.doc"}, {"external_key": "mc-06", "chapter": "四、多选题（17题）", "q_type": "多选题", "difficulty": 1, "stem_md": "以下选项**不是**广义积分 $\\int_{-\\infty}^{0} e^x\\,dx$ 的值有（ ）。", "options": ["A. $0$", "B. $2$", "C. $1$", "D. $3$"], "answer_md": "ABD", "steps": ["计算：$\\lim_{a\\to -\\infty} [e^x]_a^0 = e^0 - \\lim_{a\\to-\\infty} e^a = 1 - 0 = 1$。", "题目问**不是**该积分的值，故选 A、B、D。"], "tags": ["广义积分"], "source": "《高等数学》总复习题(26）.doc"}, {"external_key": "mc-07", "chapter": "四、多选题（17题）", "q_type": "多选题", "difficulty": 2, "stem_md": "以下选项**不是**定积分 $\\int_0^{\\pi} \\cos 2x\\,dx$ 的值有（ ）。", "options": ["A. $0$", "B. $\\frac{1}{4}$", "C. $\\frac{1}{2}$", "D. $1$"], "answer_md": "BCD", "steps": ["计算：$\\left[\\frac{1}{2}\\sin 2x\\right]_0^{\\pi} = \\frac{1}{2}(\\sin 2\\pi - \\sin 0) = 0$。", "题目问**不是**该积分的值，故选 B、C、D。"], "tags": ["定积分计算"], "source": "《高等数学》总复习题(26）.doc"}, {"external_key": "mc-08", "chapter": "四、多选题（17题）", "q_type": "多选题", "difficulty": 1, "stem_md": "已知 $\\int_1^3 f(x)\\,dx = 5$，$\\int_1^3 g(x)\\,dx = 2$，则下列计算正确的有（ ）。", "options": ["A. $\\int_1^3 [2f(x) + 3g(x)]\\,dx = 16$", "B. $\\int_3^1 f(x)\\,dx = -5$", "C. $\\int_1^3 [f(x) - g(x)]\\,dx = 3$", "D. $\\int_3^1 g(x)\\,dx = 2$"], "answer_md": "ABC", "steps": ["线性性质：A = $2\\times 5 + 3\\times 2 = 16$（√）；C = $5 - 2 = 3$（√）。", "上下限交换变号：B = $-5$（√）；D 应为 $-2$（×）。"], "tags": ["定积分性质"], "source": "《高等数学》总复习题(26）.doc"}, {"external_key": "mc-09", "chapter": "四、多选题（17题）", "q_type": "多选题", "difficulty": 2, "stem_md": "求由曲线 $y = 2x$ 和 $y = x^2$ 所围成区域的面积，**错误**的积分表达式是（ ）。", "options": ["A. $\\int_0^2 (x^2 - 2x)\\,dx$", "B. $\\int_0^2 (2x - x^2)\\,dx$", "C. $\\int_2^0 (2x - x^2)\\,dx$", "D. $\\int_0^1 (2x - x^2)\\,dx$"], "answer_md": "ACD", "steps": ["求交点：$2x = x^2 \\Rightarrow x = 0$ 或 $x = 2$。", "在 $[0, 2]$ 上 $2x \\ge x^2$，所以正确面积式为 $\\int_0^2 (2x - x^2)\\,dx$（选项 B）。", "题目问**错误**的表达式，故选 A、C、D。"], "tags": ["定积分求面积"], "source": "《高等数学》总复习题(26）.doc"}, {"external_key": "mc-10", "chapter": "四、多选题（17题）", "q_type": "多选题", "difficulty": 2, "stem_md": "关于曲线 $y = x^3$，下列说法正确的是（ ）。", "options": ["A. 曲线在 $(-\\infty, 0]$ 是凸的", "B. 曲线在 $[0, +\\infty)$ 内是凹的", "C. 曲线无拐点", "D. $(0, 0)$ 为曲线的拐点"], "answer_md": "ABD", "steps": ["二阶导数 $y'' = 6x$。", "在 $(-\\infty, 0)$ 上 $y'' < 0$（凸）；在 $(0, +\\infty)$ 上 $y'' > 0$（凹）。", "凹凸性在 $x = 0$ 处改变，故 $(0, 0)$ 是拐点。"], "tags": ["凹凸性", "拐点"], "source": "《高等数学》总复习题(26）.doc"}, {"external_key": "mc-11", "chapter": "四、多选题（17题）", "q_type": "多选题", "difficulty": 1, "stem_md": "函数可能在哪些地方取得最值（ ）。", "options": ["A. 驻点", "B. 导数不存在的点", "C. 函数的端点", "D. 无定义的点"], "answer_md": "ABC", "steps": ["闭区间上连续函数的最值只可能出现在：**驻点**、**不可导点（导数不存在）**、**区间端点**。", "无定义的点没有函数值，不可能取得最值。"], "tags": ["最值"], "source": "《高等数学》总复习题(26）.doc"}, {"external_key": "mc-12", "chapter": "四、多选题（17题）", "q_type": "多选题", "difficulty": 1, "stem_md": "函数 $y = e^x$ 在点 $(1, e)$ 处，下列说法正确的是（ ）。", "options": ["A. 无切线", "B. 有定义", "C. 可导", "D. 连续"], "answer_md": "BCD", "steps": ["$y = e^x$ 在整个实数域上有定义、连续、可导（导数 $y' = e^x$，在 $x=1$ 处斜率为 $e$），因此有切线，A 错误。"], "tags": ["指数函数", "可导性"], "source": "《高等数学》总复习题(26）.doc"}, {"external_key": "mc-13", "chapter": "四、多选题（17题）", "q_type": "多选题", "difficulty": 1, "stem_md": "若函数 $y = \\sin x$，则下列说法正确的是（ ）。", "options": ["A. $y' = \\cos x$", "B. $y'' = \\sin x$", "C. $y'' = -\\sin x$", "D. $y''' = -\\cos x$"], "answer_md": "ACD", "steps": ["逐阶求导：$y' = \\cos x$，$y'' = -\\sin x$，$y''' = -\\cos x$。", "所以 A、C、D 正确，B 错误。"], "tags": ["高阶导数"], "source": "《高等数学》总复习题(26）.doc"}, {"external_key": "mc-14", "chapter": "四、多选题（17题）", "q_type": "多选题", "difficulty": 1, "stem_md": "下列等式成立的是（ ）。", "options": ["A. $d(e^{2x}) = 2e^{2x}\\,dx$", "B. $d(\\sqrt{x}) = \\frac{dx}{\\sqrt{x}}$", "C. $d(\\ln x) = \\frac{dx}{x}$", "D. $d(\\tan x) = \\sec^2 x\\,dx$"], "answer_md": "ACD", "steps": ["B 错误：因为 $(\\sqrt{x})' = \\frac{1}{2\\sqrt{x}}$，少了系数 $\\frac{1}{2}$。", "A、C、D 均正确。"], "tags": ["微分公式"], "source": "《高等数学》总复习题(26）.doc"}, {"external_key": "mc-15", "chapter": "四、多选题（17题）", "q_type": "多选题", "difficulty": 2, "stem_md": "下列函数是初等函数的有（ ）。", "options": ["A. $y = \\begin{cases} x - 1, & x \\le 0 \\\\ \\ln 2x, & x > 0 \\end{cases}$", "B. $y = \\frac{\\ln(x^2 + 1)}{x}$", "C. $y = x^2 \\tan 3x$", "D. $y = 2x^2 + 3x - 5$"], "answer_md": "BCD", "steps": ["初等函数是由基本初等函数经过有限次四则运算和复合得到、并可用**一个式子**表示的函数。", "A 是分段函数，一般不是初等函数；B、C、D 均为初等函数。"], "tags": ["初等函数"], "source": "《高等数学》总复习题(26）.doc"}, {"external_key": "mc-16", "chapter": "四、多选题（17题）", "q_type": "多选题", "difficulty": 1, "stem_md": "已知 $\\lim_{x\\to\\infty} f(x) = 5$，则下列结论正确的有（ ）。", "options": ["A. $\\lim_{x\\to +\\infty} f(x) = 5$", "B. $\\lim_{x\\to -\\infty} f(x) = 5$", "C. $\\lim_{x\\to -\\infty} f(x) = \\lim_{x\\to +\\infty} f(x)$", "D. $\\lim_{x\\to\\infty} f(x)$ 不存在"], "answer_md": "ABC", "steps": ["无穷远处的极限存在且等于 $5$，当且仅当正无穷与负无穷两侧极限都存在且都等于 $5$。"], "tags": ["极限概念"], "source": "《高等数学》总复习题(26）.doc"}, {"external_key": "mc-17", "chapter": "四、多选题（17题）", "q_type": "多选题", "difficulty": 1, "stem_md": "函数 $y = \\frac{x - 2}{(x^2 - 9)(x + 1)}$ 的间断点有（ ）。", "options": ["A. $x = 2$", "B. $x = -1$", "C. $x = -3$", "D. $x = 3$"], "answer_md": "BCD", "steps": ["分式函数在分母为 0 处无定义，即为间断点。", "令 $(x^2 - 9)(x + 1) = (x - 3)(x + 3)(x + 1) = 0$，得间断点 $x = -3, -1, 3$。"], "tags": ["间断点"], "source": "《高等数学》总复习题(26）.doc"}], "flashcards": [{"external_key": "fc-01", "chapter": "一、判断题（20题）", "front_md": "函数在某点 $x_0$ 连续的三要素", "back_md": "1. $f(x_0)$ 有定义\n2. $\\lim_{x\\to x_0} f(x)$ 存在\n3. $\\lim_{x\\to x_0} f(x) = f(x_0)$", "tips_md": "缺第 3 条只能算可去间断点，不连续！"}, {"external_key": "fc-02", "chapter": "二、单选题（30题）", "front_md": "两个重要极限", "back_md": "$$\\lim_{x\\to 0}\\frac{\\sin x}{x} = 1$$\n$$\\lim_{x\\to\\infty}\\left(1 + \\frac{1}{x}\\right)^x = e$$", "tips_md": "变体：$\\lim_{x\\to\\infty}\\left(1 + \\frac{k}{x}\\right)^x = e^k$"}, {"external_key": "fc-03", "chapter": "二、单选题（30题）", "front_md": "$x \\to 0$ 时常用等价无穷小替换", "back_md": "$\\sin x \\sim x$，$\\tan x \\sim x$，$e^x - 1 \\sim x$，$\\ln(1+x) \\sim x$，$1 - \\cos x \\sim \\frac{1}{2}x^2$", "tips_md": "只能用于乘除因子替换，加减项谨慎！"}, {"external_key": "fc-04", "chapter": "二、单选题（30题）", "front_md": "乘积与商的求导法则", "back_md": "$$(uv)' = u'v + uv'$$\n$$\\left(\\frac{u}{v}\\right)' = \\frac{u'v - uv'}{v^2}$$", "tips_md": "千万别写成 $(uv)' = u'v'$！"}, {"external_key": "fc-05", "chapter": "二、单选题（30题）", "front_md": "参数方程一阶求导公式", "back_md": "$$\\frac{dy}{dx} = \\frac{y'(t)}{x'(t)}$$", "tips_md": "分子是 $y$ 对 $t$ 求导，分母是 $x$ 对 $t$ 求导"}, {"external_key": "fc-06", "chapter": "二、单选题（30题）", "front_md": "微分定义", "back_md": "$$dy = f'(x)\\,dx$$", "tips_md": "选择题看到没有 $dx$ 的选项直接排除！"}, {"external_key": "fc-07", "chapter": "二、单选题（30题）", "front_md": "单调性、凹凸性与拐点判定", "back_md": "- $f'(x) > 0$ 单调增，$f'(x) < 0$ 单调减\n- $f''(x) > 0$ 凹，$f''(x) < 0$ 凸\n- $f''(x)$ 变号的点为拐点", "tips_md": "驻点 $f'(x)=0$ 不一定是极值点（反例：$y=x^3$）"}, {"external_key": "fc-08", "chapter": "二、单选题（30题）", "front_md": "高频基本积分公式（必背）", "back_md": "$$\\int x^n dx = \\frac{x^{n+1}}{n+1}+C,\\quad \\int \\frac{1}{x}dx = \\ln|x|+C$$\n$$\\int a^x dx = \\frac{a^x}{\\ln a}+C,\\quad \\int \\frac{1}{\\sqrt{1-x^2}}dx = \\arcsin x + C$$", "tips_md": "不定积分一定别忘了 $+C$！"}, {"external_key": "fc-09", "chapter": "二、单选题（30题）", "front_md": "三角函数求导与积分符号口诀", "back_md": "- $(\\sin x)' = \\cos x$, $\\int \\sin x dx = -\\cos x + C$\n- $(\\cos x)' = -\\sin x$, $\\int \\cos x dx = \\sin x + C$\n- $(\\tan x)' = \\sec^2 x$, $\\int \\sec^2 x dx = \\tan x + C$", "tips_md": "求导看 co- 出负号，积分反过来！"}, {"external_key": "fc-10", "chapter": "二、单选题（30题）", "front_md": "分部积分公式", "back_md": "$$\\int u\\,dv = uv - \\int v\\,du$$", "tips_md": "反（反三角）对（对数）幂（幂函数）指（指数）三（三角），靠后的先凑进 $dv$！"}, {"external_key": "fc-11", "chapter": "一、判断题（20题）", "front_md": "牛顿-莱布尼茨公式与交换上下限", "back_md": "$$\\int_a^b f(x)\\,dx = F(b) - F(a)$$\n$$\\int_a^b f(x)\\,dx = -\\int_b^a f(x)\\,dx$$", "tips_md": "注意是原函数 $F$ 相减，不是 $f$！"}, {"external_key": "fc-12", "chapter": "三、填空题（14题）", "front_md": "对称区间奇偶函数定积分技巧", "back_md": "- 奇函数：$\\int_{-a}^a f(x)\\,dx = 0$\n- 偶函数：$\\int_{-a}^a f(x)\\,dx = 2\\int_0^a f(x)\\,dx$", "tips_md": "看到区间 $[-a, a]$ 先看奇偶性，能省一半计算量！"}, {"external_key": "fc-13", "chapter": "二、单选题（30题）", "front_md": "无穷限广义积分 $p$-积分结论", "back_md": "$$\\int_1^{+\\infty} \\frac{dx}{x^p} = \\begin{cases} \\frac{1}{p-1}, & p > 1 \\text{（收敛）} \\\\ +\\infty, & p \\le 1 \\text{（发散）} \\end{cases}$$", "tips_md": "如 $\\int_1^{+\\infty} \\frac{dx}{x^6} = \\frac{1}{5}$"}, {"external_key": "fc-14", "chapter": "二、单选题（30题）", "front_md": "水平与垂直渐近线求法", "back_md": "- 水平：$\\lim_{x\\to\\infty} f(x) = b \\Rightarrow y = b$\n- 垂直：$\\lim_{x\\to a} f(x) = \\infty \\Rightarrow x = a$", "tips_md": "分式函数分母为 0 的点优先检查垂直渐近线"}, {"external_key": "fc-15", "chapter": "四、多选题（17题）", "front_md": "闭区间最值的候选点", "back_md": "驻点（$f'(x)=0$）+ 导数不存在的点 + 区间端点", "tips_md": "把所有候选点的 $f(x)$ 值算出来比大小即可"}]};</script>
+<script>
+const STORAGE_KEY = "examflow_offline_db_v1";
+
+const isOfflineMode = () => Boolean(window.__EXAMFLOW_OFFLINE__) || location.protocol === "file:";
+
+const state = {
+  view: "dashboard",
+  overview: null,
+  subjectId: null,
+  chapters: [],
+  practiceQuestions: [],
+  practiceIndex: 0,
+  revealedSteps: 0,
+  showAnswer: false,
+  selectedChoices: new Set(),
+  gradedResult: null,
+  mistakeMode: "mistakes",
+  flashcards: [],
+  fcIndex: 0,
+  fcFlipped: false,
+  importFormat: "json",
+  mock: {
+    questions: [],
+    ratings: {},
+    timerId: null,
+    secondsLeft: 0,
+  },
+};
+
+const $ = (sel) => document.querySelector(sel);
+const $$ = (sel) => Array.from(document.querySelectorAll(sel));
+
+function esc(str) {
+  return String(str ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function formatTextWithMath(text) {
+  return esc(text).replace(/\n/g, "<br>");
+}
+
+function renderMath(el) {
+  if (!el || typeof window.renderMathInElement !== "function") return;
+  try {
+    window.renderMathInElement(el, {
+      delimiters: [
+        { left: "$$", right: "$$", display: true },
+        { left: "$", right: "$", display: false },
+        { left: "\\(", right: "\\)", display: false },
+        { left: "\\[", right: "\\]", display: true },
+      ],
+      throwOnError: false,
+    });
+  } catch {
+    // 忽略单个公式渲染异常
+  }
+}
+
+function showToast(msg) {
+  const el = $("#toast");
+  el.textContent = msg;
+  el.hidden = false;
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => (el.hidden = true), 2600);
+}
+
+/* ---------------- 离线 localStorage 数据引擎（手机/平板免服务器） ---------------- */
+function nowIso() {
+  return new Date().toISOString().slice(0, 19) + "Z";
+}
+
+function daysUntil(dateStr) {
+  if (!dateStr) return null;
+  const target = new Date(dateStr.slice(0, 10) + "T00:00:00");
+  if (Number.isNaN(target.getTime())) return null;
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  return Math.round((target - today) / 86400000);
+}
+
+function computeNextSRS(prev, rating) {
+  const cur = new Date();
+  let reps = prev?.reps || 0;
+  let lapses = prev?.lapses || 0;
+  let ease = prev?.ease ?? 2.5;
+  let interval = prev?.interval_days || 0;
+  let isMistake = prev?.is_mistake ? 1 : 0;
+
+  if (rating === "again") {
+    reps = 0;
+    lapses += 1;
+    ease = Math.max(1.3, Number((ease - 0.2).toFixed(2)));
+    interval = 0;
+    cur.setMinutes(cur.getMinutes() + 10);
+    isMistake = 1;
+  } else if (rating === "hard") {
+    reps = Math.max(1, reps);
+    ease = Math.max(1.3, Number((ease - 0.1).toFixed(2)));
+    interval = interval < 1 ? 1 : Math.min(30, Number((interval * 1.2).toFixed(1)));
+    cur.setDate(cur.getDate() + interval);
+  } else {
+    reps += 1;
+    ease = Math.min(3.2, Number((ease + 0.05).toFixed(2)));
+    if (reps === 1) interval = 1;
+    else if (reps === 2) interval = 3;
+    else interval = Math.min(60, Number((Math.max(interval, 3) * ease).toFixed(1)));
+    cur.setDate(cur.getDate() + interval);
+    if (reps >= 2) isMistake = 0;
+  }
+
+  return {
+    reps,
+    lapses,
+    ease,
+    interval_days: interval,
+    due_at: cur.toISOString().slice(0, 19) + "Z",
+    last_rating: rating,
+    is_mistake: Boolean(isMistake),
+    note: prev?.note || "",
+  };
+}
+
+function loadOfflineDB() {
+  const raw = localStorage.getItem(STORAGE_KEY);
+  if (raw) {
+    try {
+      return JSON.parse(raw);
+    } catch {
+      // 重建
+    }
+  }
+  const db = {
+    nextId: 1000,
+    subjects: [],
+    chapters: [],
+    questions: [],
+    flashcards: [],
+    logs: [],
+  };
+  if (window.__EXAMFLOW_SEED__) {
+    mergePayloadOffline(db, window.__EXAMFLOW_SEED__);
+  }
+  saveOfflineDB(db);
+  return db;
+}
+
+function saveOfflineDB(db) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+}
+
+function mergePayloadOffline(db, payload) {
+  const subInfo = payload.subject || {};
+  const subName = String(subInfo.name || payload.subject_name || "").trim();
+  if (!subName) throw new Error("缺少科目名称（subject.name）");
+
+  let sub = db.subjects.find((s) => s.name === subName);
+  if (!sub) {
+    sub = {
+      id: db.nextId++,
+      name: subName,
+      code: subInfo.code || "",
+      color: subInfo.color || "#4f46e5",
+      exam_date: subInfo.exam_date || "",
+      description: subInfo.description || "",
+    };
+    db.subjects.push(sub);
+  } else if (subInfo.exam_date && !sub.exam_date) {
+    sub.exam_date = subInfo.exam_date;
+  }
+
+  const getChapterId = (title) => {
+    const clean = String(title || "综合练习").trim();
+    let ch = db.chapters.find((c) => c.subject_id === sub.id && c.title === clean);
+    if (!ch) {
+      ch = {
+        id: db.nextId++,
+        subject_id: sub.id,
+        title: clean,
+        sort_order: db.chapters.filter((c) => c.subject_id === sub.id).length + 1,
+      };
+      db.chapters.push(ch);
+    }
+    return ch.id;
+  };
+
+  (payload.chapters || []).forEach((t) => getChapterId(t));
+
+  let qa = 0, qu = 0, fa = 0;
+  for (const q of payload.questions || []) {
+    const stem = String(q.stem_md || q.stem || "").trim();
+    if (!stem) continue;
+    const chId = getChapterId(q.chapter || "综合练习");
+    const extKey = q.external_key || `q-${stem.slice(0, 24)}`;
+    const existing = db.questions.find((x) => x.subject_id === sub.id && x.external_key === extKey);
+    const base = {
+      chapter_id: chId,
+      q_type: q.q_type || q.type || "解答题",
+      difficulty: q.difficulty || 2,
+      stem_md: stem,
+      options: q.options || [],
+      answer_md: q.answer_md || q.answer || "",
+      steps: Array.isArray(q.steps) ? q.steps : [],
+      tags: Array.isArray(q.tags) ? q.tags : [],
+      source: q.source || "",
+    };
+    if (existing) {
+      Object.assign(existing, base);
+      qu += 1;
+    } else {
+      db.questions.push({
+        id: db.nextId++,
+        subject_id: sub.id,
+        external_key: extKey,
+        ...base,
+        srs: { reps: 0, lapses: 0, ease: 2.5, interval_days: 0, due_at: "", last_rating: "", is_mistake: false, note: "" },
+      });
+      qa += 1;
+    }
+  }
+
+  for (const fc of payload.flashcards || []) {
+    const front = String(fc.front_md || fc.front || "").trim();
+    const back = String(fc.back_md || fc.back || "").trim();
+    if (!front || !back) continue;
+    const chId = getChapterId(fc.chapter || "核心公式");
+    const extKey = fc.external_key || `fc-${front.slice(0, 24)}`;
+    const existing = db.flashcards.find((x) => x.subject_id === sub.id && x.external_key === extKey);
+    if (existing) {
+      Object.assign(existing, { chapter_id: chId, front_md: front, back_md: back, tips_md: fc.tips_md || "" });
+    } else {
+      db.flashcards.push({
+        id: db.nextId++,
+        subject_id: sub.id,
+        chapter_id: chId,
+        external_key: extKey,
+        front_md: front,
+        back_md: back,
+        tips_md: fc.tips_md || "",
+        reps: 0,
+        ease: 2.5,
+        interval_days: 0,
+        due_at: "",
+        last_rating: "",
+      });
+      fa += 1;
+    }
+  }
+
+  return { subject_id: sub.id, subject_name: sub.name, questions_added: qa, questions_updated: qu, flashcards_added: fa };
+}
+
+function parseMarkdownClient(text, subjectName) {
+  let ch = "综合练习";
+  const chapters = [];
+  const questions = [];
+  let cur = null;
+  let mode = "stem";
+  const flush = () => {
+    if (cur && cur.stem_md.trim()) {
+      cur.stem_md = cur.stem_md.trim();
+      cur.answer_md = cur.answer_md.trim();
+      questions.push(cur);
+    }
+    cur = null;
+  };
+  for (const raw of text.split(/\r?\n/)) {
+    const s = raw.trim();
+    if (s.startsWith("## ") && !s.startsWith("### ")) {
+      flush();
+      ch = s.slice(3).trim();
+      if (!chapters.includes(ch)) chapters.push(ch);
+      continue;
+    }
+    if (s.startsWith("### ")) {
+      flush();
+      const m = s.slice(4).trim().match(/^\[([^\]]+)\]\s*(.*)$/);
+      cur = { chapter: ch, q_type: m ? m[1] : "解答题", difficulty: 2, stem_md: m ? m[2] + "\n" : s.slice(4) + "\n", answer_md: "", steps: [], options: [] };
+      mode = "stem";
+      continue;
+    }
+    if (!cur) continue;
+    const am = s.match(/^(?:\*\*)?(?:答案|标准答案)(?:\*\*)?[：:]\s*(.*)$/);
+    const sm = s.match(/^(?:\*\*)?(?:解析|步骤)(?:\*\*)?[：:]\s*(.*)$/);
+    if (am) { mode = "answer"; if (am[1]) cur.answer_md += am[1] + "\n"; continue; }
+    if (sm) { mode = "steps"; if (sm[1]) cur.steps.push(sm[1]); continue; }
+    if (mode === "stem") cur.stem_md += raw + "\n";
+    else if (mode === "answer" && s) cur.answer_md += s + "\n";
+    else if (mode === "steps" && s) cur.steps.push(s.replace(/^[-*\d.、\s]+/, ""));
+  }
+  flush();
+  return { subject: { name: subjectName }, chapters, questions, flashcards: [] };
+}
+
+function offlineApi(url, opts = {}) {
+  const db = loadOfflineDB();
+  const [path, qs] = url.split("?");
+  const params = new URLSearchParams(qs || "");
+  const method = (opts.method || "GET").toUpperCase();
+  const body = opts.body ? JSON.parse(opts.body) : {};
+  const now = nowIso();
+  const today = now.slice(0, 10);
+
+  if (method === "GET" && path === "/api/overview") {
+    const subjectsOut = db.subjects.map((s) => {
+      const qsList = db.questions.filter((q) => q.subject_id === s.id);
+      const mastered = qsList.filter((q) => q.srs.reps >= 2 && !q.srs.is_mistake).length;
+      const due = qsList.filter((q) => q.srs.due_at && q.srs.due_at <= now).length;
+      const mistakes = qsList.filter((q) => q.srs.is_mistake).length;
+      const fcCount = db.flashcards.filter((f) => f.subject_id === s.id).length;
+      return {
+        ...s,
+        days_left: daysUntil(s.exam_date),
+        total_questions: qsList.length,
+        mastered_questions: mastered,
+        due_questions: due,
+        mistake_questions: mistakes,
+        total_flashcards: fcCount,
+        mastery_pct: qsList.length ? Number(((mastered / qsList.length) * 100).toFixed(1)) : 0,
+      };
+    });
+    const reqSid = Number(params.get("subject_id")) || subjectsOut[0]?.id || null;
+    const chStats = db.chapters
+      .filter((c) => c.subject_id === reqSid)
+      .sort((a, b) => a.sort_order - b.sort_order)
+      .map((c) => {
+        const list = db.questions.filter((q) => q.chapter_id === c.id);
+        const mastered = list.filter((q) => q.srs.reps >= 2 && !q.srs.is_mistake).length;
+        return {
+          id: c.id,
+          title: c.title,
+          total_questions: list.length,
+          mastered_questions: mastered,
+          mistake_questions: list.filter((q) => q.srs.is_mistake).length,
+          due_questions: list.filter((q) => q.srs.due_at && q.srs.due_at <= now).length,
+          mastery_pct: list.length ? Number(((mastered / list.length) * 100).toFixed(1)) : 0,
+        };
+      });
+    const reviewedToday = db.logs.filter((l) => l.reviewed_at.startsWith(today)).length;
+    const daySet = new Set(db.logs.map((l) => l.reviewed_at.slice(0, 10)));
+    let streak = 0;
+    const cursor = new Date();
+    while (daySet.has(cursor.toISOString().slice(0, 10))) {
+      streak += 1;
+      cursor.setDate(cursor.getDate() - 1);
+    }
+    return { subjects: subjectsOut, active_subject_id: reqSid, chapter_stats: chStats, reviewed_today: reviewedToday, streak_days: streak, lan_url: "" };
+  }
+
+  const mCh = path.match(/^\/api\/subjects\/(\d+)\/chapters$/);
+  if (method === "GET" && mCh) {
+    const sid = Number(mCh[1]);
+    return { chapters: db.chapters.filter((c) => c.subject_id === sid).sort((a, b) => a.sort_order - b.sort_order) };
+  }
+
+  if (method === "GET" && path === "/api/questions") {
+    let list = [...db.questions];
+    const sid = Number(params.get("subject_id"));
+    const cid = Number(params.get("chapter_id"));
+    const qt = params.get("q_type");
+    const mode = params.get("mode");
+    const search = (params.get("q") || "").trim().toLowerCase();
+    if (sid) list = list.filter((q) => q.subject_id === sid);
+    if (cid) list = list.filter((q) => q.chapter_id === cid);
+    if (qt) list = list.filter((q) => q.q_type === qt);
+    if (mode === "mistakes") list = list.filter((q) => q.srs.is_mistake);
+    if (mode === "due") list = list.filter((q) => q.srs.due_at && q.srs.due_at <= now);
+    if (mode === "unseen") list = list.filter((q) => !q.srs.last_rating);
+    if (search) list = list.filter((q) => (q.stem_md + q.answer_md + (q.tags || []).join(" ")).toLowerCase().includes(search));
+    const chMap = new Map(db.chapters.map((c) => [c.id, c.title]));
+    return { questions: list.map((q) => ({ ...q, chapter_title: chMap.get(q.chapter_id) || "综合练习" })) };
+  }
+
+  const mRev = path.match(/^\/api\/questions\/(\d+)\/review$/);
+  if (method === "POST" && mRev) {
+    const q = db.questions.find((x) => x.id === Number(mRev[1]));
+    if (!q) throw new Error("题目不存在");
+    const next = computeNextSRS(q.srs, body.rating);
+    next.note = body.note !== undefined ? body.note : q.srs.note;
+    q.srs = next;
+    db.logs.push({ subject_id: q.subject_id, question_id: q.id, rating: body.rating, mode: body.mode || "practice", reviewed_at: now });
+    saveOfflineDB(db);
+    return { ok: true, question_id: q.id, srs: next };
+  }
+
+  const mNote = path.match(/^\/api\/questions\/(\d+)\/note$/);
+  if (method === "POST" && mNote) {
+    const q = db.questions.find((x) => x.id === Number(mNote[1]));
+    if (!q) throw new Error("题目不存在");
+    if (body.note !== undefined) q.srs.note = body.note;
+    if (body.is_mistake !== undefined) q.srs.is_mistake = Boolean(body.is_mistake);
+    saveOfflineDB(db);
+    return { ok: true, question_id: q.id, note: q.srs.note };
+  }
+
+  if (method === "GET" && path === "/api/flashcards") {
+    let list = [...db.flashcards];
+    const sid = Number(params.get("subject_id"));
+    const cid = Number(params.get("chapter_id"));
+    if (sid) list = list.filter((f) => f.subject_id === sid);
+    if (cid) list = list.filter((f) => f.chapter_id === cid);
+    const chMap = new Map(db.chapters.map((c) => [c.id, c.title]));
+    return { flashcards: list.map((f) => ({ ...f, chapter_title: chMap.get(f.chapter_id) || "核心公式" })) };
+  }
+
+  const mFc = path.match(/^\/api\/flashcards\/(\d+)\/review$/);
+  if (method === "POST" && mFc) {
+    const f = db.flashcards.find((x) => x.id === Number(mFc[1]));
+    if (!f) throw new Error("卡片不存在");
+    const next = computeNextSRS(f, body.rating);
+    Object.assign(f, { reps: next.reps, ease: next.ease, interval_days: next.interval_days, due_at: next.due_at, last_rating: next.last_rating });
+    db.logs.push({ subject_id: f.subject_id, flashcard_id: f.id, rating: body.rating, mode: "flashcard", reviewed_at: now });
+    saveOfflineDB(db);
+    return { ok: true, id: f.id, interval_days: next.interval_days, due_at: next.due_at };
+  }
+
+  if (method === "POST" && path === "/api/mock-exam") {
+    const pool = db.questions.filter((q) => !body.subject_id || q.subject_id === Number(body.subject_id));
+    const shuffled = [...pool].sort(() => Math.random() - 0.5).slice(0, Number(body.count) || 10);
+    const chMap = new Map(db.chapters.map((c) => [c.id, c.title]));
+    return { questions: shuffled.map((q) => ({ ...q, chapter_title: chMap.get(q.chapter_id) || "综合练习" })) };
+  }
+
+  if (method === "POST" && path === "/api/subjects") {
+    const name = String(body.name || "").trim();
+    if (!name) throw new Error("科目名称不能为空");
+    const sub = { id: db.nextId++, name, code: body.code || "", color: body.color || "#0ea5e9", exam_date: body.exam_date || "", description: "" };
+    db.subjects.push(sub);
+    saveOfflineDB(db);
+    return sub;
+  }
+
+  if (method === "POST" && path === "/api/import") {
+    const payload = body.format === "markdown"
+      ? parseMarkdownClient(body.content || "", body.subject_name || "未命名科目")
+      : (typeof body.payload === "string" ? JSON.parse(body.payload) : body.payload);
+    const res = mergePayloadOffline(db, payload);
+    saveOfflineDB(db);
+    return { ok: true, ...res };
+  }
+
+  throw new Error(`离线模式暂不支持接口: ${path}`);
+}
+
+async function api(url, opts = {}) {
+  if (isOfflineMode()) {
+    return offlineApi(url, opts);
+  }
+  const res = await fetch(url, {
+    headers: { "Content-Type": "application/json" },
+    ...opts,
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new Error(data.error || `请求失败 (${res.status})`);
+  }
+  return data;
+}
+
+/* ---------------- 主题与导航 ---------------- */
+function applyTheme(theme) {
+  document.documentElement.setAttribute("data-theme", theme);
+  localStorage.setItem("examflow_theme", theme);
+  const isDark = theme === "dark";
+  $("#themeIcon").textContent = isDark ? "☀️" : "🌙";
+  $("#themeLabel").textContent = isDark ? "浅色模式" : "深色模式";
+  $("#mobileThemeToggle").textContent = isDark ? "☀️" : "🌙";
+}
+
+function toggleTheme() {
+  const cur = document.documentElement.getAttribute("data-theme") || "light";
+  applyTheme(cur === "dark" ? "light" : "dark");
+}
+
+function switchView(view) {
+  state.view = view;
+  $$(".view").forEach((v) => v.classList.toggle("active", v.id === `view-${view}`));
+  $$(".nav-item").forEach((b) => b.classList.toggle("active", b.dataset.view === view));
+  $$(".m-nav-item").forEach((b) => b.classList.toggle("active", b.dataset.view === view));
+
+  if (view === "dashboard") loadOverview();
+  if (view === "practice") loadPractice();
+  if (view === "mistakes") loadMistakes();
+  if (view === "flashcards") loadFlashcards();
+  if (view === "scratchpad") mainPad?.resize();
+}
+
+/* ---------------- 总览页 ---------------- */
+async function loadOverview() {
+  const qs = state.subjectId ? `?subject_id=${state.subjectId}` : "";
+  const data = await api(`/api/overview${qs}`);
+  state.overview = data;
+  if (!state.subjectId && data.active_subject_id) {
+    state.subjectId = data.active_subject_id;
+  }
+
+  const optionsHtml = data.subjects
+    .map((s) => `<option value="${s.id}" ${s.id === state.subjectId ? "selected" : ""}>${esc(s.name)}</option>`)
+    .join("");
+  $("#subjectSelect").innerHTML = optionsHtml || `<option value="">暂无科目</option>`;
+  $("#mobileSubjectSelect").innerHTML = optionsHtml || `<option value="">暂无科目</option>`;
+
+  if (isOfflineMode()) {
+    $("#modeSubtitle").textContent = "离线随身版（进度存本机）";
+    $("#lanHint").textContent = "离线模式已开启：可随时导出进度备份，外出断网也能刷题。";
+  } else if (data.lan_url) {
+    $("#lanHint").textContent = `手机同 Wi-Fi 访问：${data.lan_url}`;
+  }
+
+  const active = data.subjects.find((s) => s.id === state.subjectId) || data.subjects[0];
+  const badge = $("#badgeMistakes");
+  if (active && active.mistake_questions > 0) {
+    badge.textContent = String(active.mistake_questions);
+    badge.hidden = false;
+  } else {
+    badge.hidden = true;
+  }
+
+  if (active) {
+    const daysText = active.days_left === null ? "未设" : active.days_left >= 0 ? `${active.days_left}` : "已考";
+    const daysSub = active.days_left === null ? "未设置考试日" : active.days_left >= 0 ? `距离 ${active.exam_date} 考试` : "已完成考试";
+    $("#heroCard").innerHTML = `
+      <div>
+        <h1>${esc(active.name)}</h1>
+        <div class="hero-meta">${esc(active.description || "专注薄弱点与高频题型，稳稳拿下期末高分")}</div>
+        <div class="btn-group" style="margin-top:14px;">
+          <button class="btn btn-sm" style="background:#fff;color:#4f46e5;" id="heroPracticeBtn">开始刷题</button>
+          <button class="btn btn-sm" style="background:rgba(255,255,255,.18);color:#fff;" id="heroPadBtn">打开草稿板</button>
+          <button class="btn btn-sm" style="background:rgba(255,255,255,.18);color:#fff;" id="heroCardsBtn">背公式卡</button>
+        </div>
+      </div>
+      <div class="countdown-box">
+        <div class="countdown-num">${daysText}</div>
+        <div class="countdown-label">${daysSub}</div>
+      </div>
+    `;
+    $("#heroPracticeBtn").onclick = () => switchView("practice");
+    $("#heroPadBtn").onclick = () => switchView("scratchpad");
+    $("#heroCardsBtn").onclick = () => switchView("flashcards");
+  }
+
+  $("#statsGrid").innerHTML = active
+    ? `
+      <div class="stat-card"><div class="stat-label">掌握度</div><div class="stat-value" style="color:var(--ok)">${active.mastery_pct}%</div></div>
+      <div class="stat-card"><div class="stat-label">今日待复习</div><div class="stat-value" style="color:var(--primary)">${active.due_questions}</div></div>
+      <div class="stat-card"><div class="stat-label">活跃错题</div><div class="stat-value" style="color:var(--danger)">${active.mistake_questions}</div></div>
+      <div class="stat-card"><div class="stat-label">今日已刷 / 连续打卡</div><div class="stat-value">${data.reviewed_today} <span style="font-size:14px;color:var(--text-muted)">/ ${data.streak_days}天</span></div></div>
+    `
+    : "";
+
+  const chStats = data.chapter_stats || [];
+  $("#chapterStats").innerHTML = chStats.length
+    ? chStats
+        .map(
+          (ch) => `
+        <div class="chapter-row" data-ch="${ch.id}">
+          <div class="chapter-top">
+            <span>${esc(ch.title)}</span>
+            <span class="muted">${ch.mastered_questions}/${ch.total_questions} 题 · ${ch.mistake_questions ? `错题 ${ch.mistake_questions}` : `${ch.mastery_pct}%`}</span>
+          </div>
+          <div class="progress-bar"><div class="progress-fill" style="width:${ch.mastery_pct}%"></div></div>
+        </div>
+      `
+        )
+        .join("")
+    : `<div class="empty-state">当前科目还没有章节与题目</div>`;
+
+  $$(".chapter-row").forEach((el) => {
+    el.onclick = () => {
+      $("#practiceChapter").value = el.dataset.ch;
+      switchView("practice");
+    };
+  });
+
+  $("#subjectCards").innerHTML = data.subjects
+    .map(
+      (s) => `
+      <div class="subject-card ${s.id === state.subjectId ? "active" : ""}" data-sid="${s.id}">
+        <div style="font-weight:700;margin-bottom:4px;">
+          <span class="subject-dot" style="background:${esc(s.color)}"></span>${esc(s.name)}
+        </div>
+        <div class="muted">${s.total_questions} 题 · ${s.total_flashcards} 张公式卡</div>
+        <div class="muted">掌握 ${s.mastery_pct}% ${s.exam_date ? `· 考试 ${esc(s.exam_date)}` : ""}</div>
+      </div>
+    `
+    )
+    .join("");
+  $$(".subject-card").forEach((el) => {
+    el.onclick = () => {
+      state.subjectId = Number(el.dataset.sid);
+      loadChapters().then(() => loadOverview());
+    };
+  });
+
+  if (state.subjectId && !state.chapters.length) await loadChapters();
+}
+
+async function loadChapters() {
+  if (!state.subjectId) {
+    state.chapters = [];
+    return;
+  }
+  const data = await api(`/api/subjects/${state.subjectId}/chapters`);
+  state.chapters = data.chapters || [];
+  const opts = `<option value="">全部章节</option>` + state.chapters.map((c) => `<option value="${c.id}">${esc(c.title)}</option>`).join("");
+  const prevP = $("#practiceChapter").value;
+  const prevF = $("#fcChapter").value;
+  $("#practiceChapter").innerHTML = opts;
+  $("#fcChapter").innerHTML = opts;
+  if (state.chapters.some((c) => String(c.id) === prevP)) $("#practiceChapter").value = prevP;
+  if (state.chapters.some((c) => String(c.id) === prevF)) $("#fcChapter").value = prevF;
+}
+
+/* ---------------- 刷题页（自动判分 + 计算步骤 + 悬浮草稿板） ---------------- */
+function resetQuestionUIState() {
+  state.showAnswer = false;
+  state.revealedSteps = 0;
+  state.selectedChoices = new Set();
+  state.gradedResult = null;
+}
+
+function optionKey(opt, idx, qType) {
+  if (qType === "判断题") return idx === 0 ? "√" : "×";
+  const m = String(opt).trim().match(/^([A-D])[.、\s]/i);
+  return m ? m[1].toUpperCase() : String.fromCharCode(65 + idx);
+}
+
+async function loadPractice() {
+  if (!state.subjectId) return;
+  const params = new URLSearchParams({ subject_id: String(state.subjectId) });
+  const ch = $("#practiceChapter").value;
+  const qt = $("#practiceType").value;
+  const mode = $("#practiceMode").value;
+  const q = $("#practiceSearch").value.trim();
+  if (ch) params.set("chapter_id", ch);
+  if (qt) params.set("q_type", qt);
+  if (mode && mode !== "all") params.set("mode", mode);
+  if (q) params.set("q", q);
+
+  const data = await api(`/api/questions?${params.toString()}`);
+  state.practiceQuestions = data.questions || [];
+  if (state.practiceIndex >= state.practiceQuestions.length) state.practiceIndex = 0;
+  resetQuestionUIState();
+  renderPracticeCard();
+}
+
+function renderPracticeCard() {
+  const host = $("#practiceArea");
+  const list = state.practiceQuestions;
+  if (!list.length) {
+    host.innerHTML = `<div class="empty-state">当前筛选条件下没有题目，换个筛选条件或去「导入与备份」添加吧。</div>`;
+    return;
+  }
+  const q = list[state.practiceIndex];
+  const srs = q.srs || {};
+  const diffText = q.difficulty === 1 ? "基础" : q.difficulty === 3 ? "拔高" : "重点";
+  const isChoice = (q.options || []).length > 0;
+  const isMulti = q.q_type === "多选题";
+  const correctSet = new Set(
+    q.q_type === "判断题"
+      ? [q.answer_md.trim().slice(0, 1)]
+      : q.answer_md.toUpperCase().replace(/[^A-D]/g, "").split("").filter(Boolean)
+  );
+
+  const stepsHtml = (q.steps || []).slice(0, state.showAnswer ? q.steps.length : state.revealedSteps);
+  const hasMoreSteps = (q.steps || []).length > state.revealedSteps && !state.showAnswer;
+
+  host.innerHTML = `
+    <div class="question-card" id="activeQuestionCard">
+      <div class="q-meta">
+        <div class="pill-row">
+          <span class="pill pill-primary">${esc(q.chapter_title)}</span>
+          <span class="pill">${esc(q.q_type)}</span>
+          <span class="pill">${diffText}</span>
+          ${srs.is_mistake ? `<span class="pill pill-danger">错题 ×${srs.lapses}</span>` : ""}
+          ${srs.reps >= 2 && !srs.is_mistake ? `<span class="pill pill-ok">已掌握</span>` : ""}
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <button class="btn btn-ghost btn-sm" id="btnOpenPad">✏️ 打草稿</button>
+          <span class="muted">${state.practiceIndex + 1} / ${list.length}</span>
+        </div>
+      </div>
+
+      <div class="q-stem">${formatTextWithMath(q.stem_md)}</div>
+
+      ${
+        state.gradedResult
+          ? `<div class="grade-banner ${state.gradedResult.correct ? "ok" : "err"}">${state.gradedResult.message}</div>`
+          : ""
+      }
+
+      ${
+        isChoice
+          ? `<div class="q-options">
+              ${q.options
+                .map((opt, idx) => {
+                  const key = optionKey(opt, idx, q.q_type);
+                  const cls = ["q-option"];
+                  if (state.selectedChoices.has(key)) cls.push("selected");
+                  if (state.gradedResult) {
+                    if (correctSet.has(key)) cls.push("correct");
+                    else if (state.selectedChoices.has(key)) cls.push("wrong");
+                  }
+                  return `<button type="button" class="${cls.join(" ")}" data-opt-key="${esc(key)}">${formatTextWithMath(opt)}</button>`;
+                })
+                .join("")}
+            </div>`
+          : `<div style="margin-bottom:14px;">
+              <input type="text" id="fillBlankInput" placeholder="可在此输入你的答案再对照解析..." />
+            </div>`
+      }
+
+      <div class="btn-group">
+        ${isMulti && !state.gradedResult ? `<button class="btn btn-primary btn-sm" id="btnSubmitMulti">提交多选答案</button>` : ""}
+        ${hasMoreSteps ? `<button class="btn btn-ghost btn-sm" id="btnNextStep">提示下一步 (${state.revealedSteps}/${q.steps.length})</button>` : ""}
+        <button class="btn btn-ghost btn-sm" id="btnToggleAns">${state.showAnswer ? "隐藏答案解析" : "直接看答案与计算步骤"}</button>
+      </div>
+
+      ${
+        state.showAnswer || stepsHtml.length
+          ? `
+        <div class="solution-box">
+          ${state.showAnswer && q.answer_md ? `<div class="answer-line">标准答案：${formatTextWithMath(q.answer_md)}</div>` : ""}
+          ${stepsHtml.length ? `<div class="muted" style="margin-bottom:6px;font-weight:700;">计算步骤与解析：</div><ol class="steps-list">${stepsHtml.map((st) => `<li>${formatTextWithMath(st)}</li>`).join("")}</ol>` : ""}
+        </div>
+      `
+          : ""
+      }
+
+      <div class="rating-bar">
+        <button class="btn btn-danger" data-rate="again">😣 完全不会（入错题）</button>
+        <button class="btn btn-warn" data-rate="hard">🤔 有点模糊（1天后）</button>
+        <button class="btn btn-ok" data-rate="good">😎 已掌握（拉长间隔）</button>
+      </div>
+
+      <div class="note-box">
+        <textarea id="qNoteInput" rows="2" placeholder="记录易错点或解题心得...">${esc(srs.note || "")}</textarea>
+        <div style="margin-top:6px;display:flex;justify-content:flex-end;">
+          <button class="btn btn-ghost btn-sm" id="btnSaveNote">保存笔记</button>
+        </div>
+      </div>
+
+      <div class="practice-nav">
+        <button class="btn btn-ghost btn-sm" id="btnPrevQ" ${state.practiceIndex === 0 ? "disabled" : ""}>← 上一题</button>
+        <button class="btn btn-ghost btn-sm" id="btnNextQ" ${state.practiceIndex >= list.length - 1 ? "disabled" : ""}>下一题 →</button>
+      </div>
+    </div>
+  `;
+
+  renderMath($("#activeQuestionCard"));
+
+  $("#btnOpenPad").onclick = () => {
+    $("#padDrawer").hidden = false;
+    drawerPad?.resize();
+  };
+
+  $$("[data-opt-key]").forEach((btn) => {
+    btn.onclick = async () => {
+      if (state.gradedResult) return;
+      const key = btn.dataset.optKey;
+      if (isMulti) {
+        if (state.selectedChoices.has(key)) state.selectedChoices.delete(key);
+        else state.selectedChoices.add(key);
+        renderPracticeCard();
+      } else {
+        state.selectedChoices = new Set([key]);
+        const isCorrect = correctSet.has(key);
+        state.gradedResult = {
+          correct: isCorrect,
+          message: isCorrect ? `✅ 回答正确！答案是 ${q.answer_md}，下面查看完整计算步骤：` : `❌ 选错了（你选了 ${key}，正确答案是 ${q.answer_md}），已自动为你加入错题本！`,
+        };
+        state.showAnswer = true;
+        if (!isCorrect) {
+          const res = await api(`/api/questions/${q.id}/review`, {
+            method: "POST",
+            body: JSON.stringify({ rating: "again", mode: "practice" }),
+          });
+          q.srs = res.srs;
+        }
+        renderPracticeCard();
+      }
+    };
+  });
+
+  const btnMulti = $("#btnSubmitMulti");
+  if (btnMulti) {
+    btnMulti.onclick = async () => {
+      if (!state.selectedChoices.size) {
+        showToast("请至少勾选一个选项");
+        return;
+      }
+      const picked = Array.from(state.selectedChoices).sort().join("");
+      const expected = Array.from(correctSet).sort().join("");
+      const isCorrect = picked === expected;
+      state.gradedResult = {
+        correct: isCorrect,
+        message: isCorrect ? `✅ 全部选对！答案 ${expected}，下面是完整计算步骤：` : `❌ 你选了 ${picked}，正确答案是 ${expected}，已自动加入错题本！`,
+      };
+      state.showAnswer = true;
+      if (!isCorrect) {
+        const res = await api(`/api/questions/${q.id}/review`, {
+          method: "POST",
+          body: JSON.stringify({ rating: "again", mode: "practice" }),
+        });
+        q.srs = res.srs;
+      }
+      renderPracticeCard();
+    };
+  }
+
+  const btnStep = $("#btnNextStep");
+  if (btnStep) {
+    btnStep.onclick = () => {
+      state.revealedSteps += 1;
+      renderPracticeCard();
+    };
+  }
+  $("#btnToggleAns").onclick = () => {
+    state.showAnswer = !state.showAnswer;
+    renderPracticeCard();
+  };
+  $("#btnPrevQ").onclick = () => {
+    if (state.practiceIndex > 0) {
+      state.practiceIndex -= 1;
+      resetQuestionUIState();
+      renderPracticeCard();
+    }
+  };
+  $("#btnNextQ").onclick = () => {
+    if (state.practiceIndex < list.length - 1) {
+      state.practiceIndex += 1;
+      resetQuestionUIState();
+      renderPracticeCard();
+    }
+  };
+  $("#btnSaveNote").onclick = async () => {
+    const note = $("#qNoteInput").value;
+    await api(`/api/questions/${q.id}/note`, { method: "POST", body: JSON.stringify({ note }) });
+    q.srs.note = note;
+    showToast("笔记已保存");
+  };
+  $$("[data-rate]").forEach((btn) => {
+    btn.onclick = async () => {
+      const rating = btn.dataset.rate;
+      const note = $("#qNoteInput").value;
+      const res = await api(`/api/questions/${q.id}/review`, {
+        method: "POST",
+        body: JSON.stringify({ rating, mode: "practice", note }),
+      });
+      q.srs = res.srs;
+      const label = rating === "again" ? "已加入错题本，10分钟后可重刷" : rating === "hard" ? `已安排 ${res.srs.interval_days} 天后复习` : `掌握 +1，${res.srs.interval_days} 天后复习`;
+      showToast(label);
+      if (state.practiceIndex < list.length - 1) {
+        state.practiceIndex += 1;
+        resetQuestionUIState();
+      }
+      renderPracticeCard();
+    };
+  });
+}
+
+/* ---------------- 错题本 ---------------- */
+async function loadMistakes() {
+  if (!state.subjectId) return;
+  const data = await api(`/api/questions?subject_id=${state.subjectId}&mode=${state.mistakeMode}`);
+  const list = data.questions || [];
+  const host = $("#mistakesList");
+  if (!list.length) {
+    host.innerHTML = `<div class="empty-state">${state.mistakeMode === "mistakes" ? "太棒了！目前没有活跃错题 🎉" : "当前没有到期需要复习的题目 🎉"}</div>`;
+    return;
+  }
+  host.innerHTML = list
+    .map(
+      (q) => `
+      <div class="question-card">
+        <div class="q-meta">
+          <div class="pill-row">
+            <span class="pill pill-primary">${esc(q.chapter_title)}</span>
+            <span class="pill">${esc(q.q_type)}</span>
+            ${q.srs.is_mistake ? `<span class="pill pill-danger">错 ${q.srs.lapses} 次</span>` : ""}
+          </div>
+          <span class="muted">${q.srs.due_at ? `复习：${q.srs.due_at.replace("T", " ").slice(0, 16)}` : ""}</span>
+        </div>
+        <div class="q-stem">${formatTextWithMath(q.stem_md)}</div>
+        ${q.srs.note ? `<div class="fc-tip" style="margin-bottom:10px;">笔记：${esc(q.srs.note)}</div>` : ""}
+        <div class="btn-group">
+          <button class="btn btn-primary btn-sm" data-drill="${q.id}">去重刷</button>
+          <button class="btn btn-ok btn-sm" data-resolve="${q.id}">标为已掌握</button>
+        </div>
+      </div>
+    `
+    )
+    .join("");
+  renderMath(host);
+
+  $$("[data-drill]").forEach((btn) => {
+    btn.onclick = () => {
+      $("#practiceMode").value = state.mistakeMode;
+      switchView("practice");
+    };
+  });
+  $$("[data-resolve]").forEach((btn) => {
+    btn.onclick = async () => {
+      const id = Number(btn.dataset.resolve);
+      await api(`/api/questions/${id}/note`, { method: "POST", body: JSON.stringify({ is_mistake: false }) });
+      showToast("已移出错题本");
+      loadMistakes();
+    };
+  });
+}
+
+/* ---------------- 公式速查卡 ---------------- */
+async function loadFlashcards() {
+  if (!state.subjectId) return;
+  const ch = $("#fcChapter").value;
+  const qs = ch ? `?subject_id=${state.subjectId}&chapter_id=${ch}` : `?subject_id=${state.subjectId}`;
+  const data = await api(`/api/flashcards${qs}`);
+  state.flashcards = data.flashcards || [];
+  if (state.fcIndex >= state.flashcards.length) state.fcIndex = 0;
+  state.fcFlipped = false;
+  renderFlashcard();
+}
+
+function renderFlashcard() {
+  const host = $("#flashcardStage");
+  const list = state.flashcards;
+  if (!list.length) {
+    $("#fcProgress").textContent = "0 / 0";
+    host.innerHTML = `<div class="empty-state">当前科目还没有公式卡片</div>`;
+    return;
+  }
+  const fc = list[state.fcIndex];
+  $("#fcProgress").textContent = `第 ${state.fcIndex + 1} / ${list.length} 张 · 点击卡片翻转`;
+  host.innerHTML = `
+    <div class="flashcard-wrap">
+      <div class="flashcard ${state.fcFlipped ? "flipped" : ""}" id="fcElement">
+        <div class="fc-face">
+          <div class="fc-label">${esc(fc.chapter_title)} · 正面</div>
+          <div class="fc-body">${formatTextWithMath(fc.front_md)}</div>
+          <div class="muted">点击翻转查看公式与要点</div>
+        </div>
+        <div class="fc-face fc-back">
+          <div class="fc-label">答案 / 核心公式</div>
+          <div class="fc-body">${formatTextWithMath(fc.back_md)}</div>
+          ${fc.tips_md ? `<div class="fc-tip">💡 ${formatTextWithMath(fc.tips_md)}</div>` : ""}
+        </div>
+      </div>
+    </div>
+    <div class="fc-controls">
+      <div class="rating-bar">
+        <button class="btn btn-danger" data-fc-rate="again">再看一次</button>
+        <button class="btn btn-warn" data-fc-rate="hard">有点模糊</button>
+        <button class="btn btn-ok" data-fc-rate="good">已记住</button>
+      </div>
+      <div class="practice-nav">
+        <button class="btn btn-ghost btn-sm" id="fcPrev">← 上一张</button>
+        <button class="btn btn-ghost btn-sm" id="fcNext">下一张 →</button>
+      </div>
+    </div>
+  `;
+  renderMath(host);
+  $("#fcElement").onclick = () => {
+    state.fcFlipped = !state.fcFlipped;
+    $("#fcElement").classList.toggle("flipped", state.fcFlipped);
+  };
+  $("#fcPrev").onclick = () => {
+    state.fcIndex = (state.fcIndex - 1 + list.length) % list.length;
+    state.fcFlipped = false;
+    renderFlashcard();
+  };
+  $("#fcNext").onclick = () => {
+    state.fcIndex = (state.fcIndex + 1) % list.length;
+    state.fcFlipped = false;
+    renderFlashcard();
+  };
+  $$("[data-fc-rate]").forEach((btn) => {
+    btn.onclick = async () => {
+      const rating = btn.dataset.fcRate;
+      await api(`/api/flashcards/${fc.id}/review`, { method: "POST", body: JSON.stringify({ rating }) });
+      showToast(rating === "good" ? "太棒了！已拉长记忆间隔" : "已安排近期重复记忆");
+      state.fcIndex = (state.fcIndex + 1) % list.length;
+      state.fcFlipped = false;
+      renderFlashcard();
+    };
+  });
+}
+
+/* ---------------- 模拟自测 ---------------- */
+function stopMockTimer() {
+  if (state.mock.timerId) {
+    clearInterval(state.mock.timerId);
+    state.mock.timerId = null;
+  }
+}
+
+function fmtClock(sec) {
+  return `${String(Math.floor(sec / 60)).padStart(2, "0")}:${String(sec % 60).padStart(2, "0")}`;
+}
+
+async function startMockExam() {
+  const count = Number($("#mockCount").value) || 10;
+  const mins = Number($("#mockMinutes").value) || 30;
+  const data = await api("/api/mock-exam", {
+    method: "POST",
+    body: JSON.stringify({ subject_id: state.subjectId, count }),
+  });
+  if (!data.questions.length) {
+    showToast("当前科目还没有可抽取的题目");
+    return;
+  }
+  stopMockTimer();
+  state.mock.questions = data.questions;
+  state.mock.ratings = {};
+  state.mock.secondsLeft = mins * 60;
+
+  $("#mockSetup").hidden = true;
+  $("#mockResult").hidden = true;
+  const box = $("#mockActive");
+  box.hidden = false;
+  box.innerHTML = `
+    <div class="timer-banner">
+      <span>正在自测（共 ${data.questions.length} 题）</span>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <button class="btn btn-ghost btn-sm" id="mockOpenPad">✏️ 草稿</button>
+        <span id="mockClock">${fmtClock(state.mock.secondsLeft)}</span>
+      </div>
+    </div>
+    <div class="card-stack">
+      ${data.questions
+        .map(
+          (q, idx) => `
+          <div class="question-card">
+            <div class="q-meta">
+              <div class="pill-row">
+                <span class="pill pill-primary">第 ${idx + 1} 题</span>
+                <span class="pill">${esc(q.chapter_title)}</span>
+                <span class="pill">${esc(q.q_type)}</span>
+              </div>
+            </div>
+            <div class="q-stem">${formatTextWithMath(q.stem_md)}</div>
+            ${q.options?.length ? `<div class="q-options">${q.options.map((o) => `<div class="q-option" style="cursor:default;">${formatTextWithMath(o)}</div>`).join("")}</div>` : ""}
+            <details>
+              <summary style="cursor:pointer;color:var(--primary);font-weight:600;margin-bottom:8px;">展开参考答案与计算步骤</summary>
+              <div class="solution-box">
+                <div class="answer-line">答案：${formatTextWithMath(q.answer_md)}</div>
+                <ol class="steps-list">${(q.steps || []).map((st) => `<li>${formatTextWithMath(st)}</li>`).join("")}</ol>
+              </div>
+            </details>
+            <div class="btn-group" style="margin-top:12px;">
+              <button class="btn btn-ok btn-sm" data-mock-mark="${q.id}:good">做对了</button>
+              <button class="btn btn-warn btn-sm" data-mock-mark="${q.id}:hard">半对/模糊</button>
+              <button class="btn btn-danger btn-sm" data-mock-mark="${q.id}:again">做错了</button>
+            </div>
+          </div>
+        `
+        )
+        .join("")}
+    </div>
+    <div style="margin-top:18px;display:flex;gap:10px;justify-content:flex-end;">
+      <button class="btn btn-ghost" id="btnCancelMock">放弃退出</button>
+      <button class="btn btn-primary" id="btnSubmitMock">交卷并生成诊断</button>
+    </div>
+  `;
+  renderMath(box);
+  $("#mockOpenPad").onclick = () => { $("#padDrawer").hidden = false; drawerPad?.resize(); };
+
+  state.mock.timerId = setInterval(() => {
+    state.mock.secondsLeft = Math.max(0, state.mock.secondsLeft - 1);
+    const clk = $("#mockClock");
+    if (clk) clk.textContent = fmtClock(state.mock.secondsLeft);
+    if (state.mock.secondsLeft === 0) submitMockExam();
+  }, 1000);
+
+  $$("[data-mock-mark]").forEach((btn) => {
+    btn.onclick = () => {
+      const [qid, rating] = btn.dataset.mockMark.split(":");
+      state.mock.ratings[qid] = rating;
+      btn.closest(".btn-group").querySelectorAll("button").forEach((b) => (b.style.outline = "none"));
+      btn.style.outline = "2px solid var(--primary)";
+    };
+  });
+  $("#btnCancelMock").onclick = () => {
+    stopMockTimer();
+    $("#mockActive").hidden = true;
+    $("#mockSetup").hidden = false;
+  };
+  $("#btnSubmitMock").onclick = submitMockExam;
+}
+
+async function submitMockExam() {
+  stopMockTimer();
+  let good = 0, hard = 0, again = 0;
+  const weakChapters = new Map();
+  for (const q of state.mock.questions) {
+    const rating = state.mock.ratings[String(q.id)] || "again";
+    if (rating === "good") good += 1;
+    else if (rating === "hard") hard += 1;
+    else again += 1;
+    if (rating !== "good") weakChapters.set(q.chapter_title, (weakChapters.get(q.chapter_title) || 0) + 1);
+    await api(`/api/questions/${q.id}/review`, { method: "POST", body: JSON.stringify({ rating, mode: "mock" }) });
+  }
+  const score = Math.round(((good + hard * 0.5) / state.mock.questions.length) * 100);
+  $("#mockActive").hidden = true;
+  const resEl = $("#mockResult");
+  resEl.hidden = false;
+  resEl.innerHTML = `
+    <div class="panel">
+      <h2>自测完成！得分 ${score} 分</h2>
+      <p class="muted">做对 ${good} 题 · 模糊 ${hard} 题 · 错题/未作答 ${again} 题（已自动加入错题本）</p>
+      ${weakChapters.size ? `<div style="margin:14px 0;"><strong>建议重点复习：</strong> ${Array.from(weakChapters.entries()).map(([k, v]) => `${esc(k)}（${v}题）`).join("、")}</div>` : `<div style="margin:14px 0;color:var(--ok);font-weight:700;">全部答对，状态极佳！</div>`}
+      <div class="btn-group">
+        <button class="btn btn-primary" id="btnMockRetry">再来一套</button>
+        <button class="btn btn-ghost" id="btnMockMistakes">去错题本复盘</button>
+      </div>
+    </div>
+  `;
+  $("#btnMockRetry").onclick = () => { resEl.hidden = true; $("#mockSetup").hidden = false; };
+  $("#btnMockMistakes").onclick = () => switchView("mistakes");
+}
+
+/* ---------------- 手写草稿板（支持手指 / 触控笔 / 鼠标） ---------------- */
+function createScratchpad(canvasEl) {
+  if (!canvasEl) return null;
+  const ctx = canvasEl.getContext("2d");
+  let color = "#111827";
+  let eraser = false;
+  let drawing = false;
+  const strokes = [];
+  let currentStroke = null;
+
+  function redraw() {
+    const rect = canvasEl.getBoundingClientRect();
+    ctx.clearRect(0, 0, rect.width, rect.height);
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    for (const st of strokes) {
+      if (st.points.length < 2) continue;
+      ctx.save();
+      ctx.globalCompositeOperation = st.eraser ? "destination-out" : "source-over";
+      ctx.strokeStyle = st.color;
+      ctx.lineWidth = st.width;
+      ctx.beginPath();
+      ctx.moveTo(st.points[0].x, st.points[0].y);
+      for (let i = 1; i < st.points.length; i++) {
+        ctx.lineTo(st.points[i].x, st.points[i].y);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  function resize() {
+    const rect = canvasEl.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvasEl.width = Math.round(rect.width * dpr);
+    canvasEl.height = Math.round(rect.height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    redraw();
+  }
+
+  function getPoint(e) {
+    const rect = canvasEl.getBoundingClientRect();
+    return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+  }
+
+  canvasEl.addEventListener("pointerdown", (e) => {
+    canvasEl.setPointerCapture(e.pointerId);
+    drawing = true;
+    const pt = getPoint(e);
+    currentStroke = { color, eraser, width: eraser ? 20 : 2.6, points: [pt] };
+    strokes.push(currentStroke);
+  });
+
+  canvasEl.addEventListener("pointermove", (e) => {
+    if (!drawing || !currentStroke) return;
+    currentStroke.points.push(getPoint(e));
+    redraw();
+  });
+
+  const end = () => { drawing = false; currentStroke = null; };
+  canvasEl.addEventListener("pointerup", end);
+  canvasEl.addEventListener("pointercancel", end);
+
+  window.addEventListener("resize", resize);
+  return {
+    resize,
+    setColor: (c) => { color = c; eraser = false; },
+    toggleEraser: () => { eraser = !eraser; return eraser; },
+    undo: () => { strokes.pop(); redraw(); },
+    clear: () => { strokes.length = 0; redraw(); },
+  };
+}
+
+let mainPad = null;
+let drawerPad = null;
+
+function bindEvents() {
+  $("#themeToggle").onclick = toggleTheme;
+  $("#mobileThemeToggle").onclick = toggleTheme;
+  $("#mobilePadBtn").onclick = () => { $("#padDrawer").hidden = false; drawerPad?.resize(); };
+
+  $$("[data-view]").forEach((btn) => { btn.onclick = () => switchView(btn.dataset.view); });
+  $$("[data-goto]").forEach((btn) => { btn.onclick = () => switchView(btn.dataset.goto); });
+
+  const onSubjectChange = async (val) => {
+    state.subjectId = Number(val);
+    state.practiceIndex = 0;
+    state.fcIndex = 0;
+    await loadChapters();
+    switchView(state.view);
+  };
+  $("#subjectSelect").onchange = (e) => onSubjectChange(e.target.value);
+  $("#mobileSubjectSelect").onchange = (e) => onSubjectChange(e.target.value);
+
+  $("#btnStartDue").onclick = () => { $("#practiceMode").value = "due"; switchView("practice"); };
+
+  ["#practiceChapter", "#practiceType", "#practiceMode"].forEach((id) => {
+    $(id).onchange = () => { state.practiceIndex = 0; loadPractice(); };
+  });
+  $("#practiceSearch").oninput = () => {
+    clearTimeout(bindEvents._st);
+    bindEvents._st = setTimeout(loadPractice, 220);
+  };
+
+  $("#fcChapter").onchange = () => { state.fcIndex = 0; loadFlashcards(); };
+
+  $$("#mistakeFilter .seg-btn").forEach((btn) => {
+    btn.onclick = () => {
+      $$("#mistakeFilter .seg-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      state.mistakeMode = btn.dataset.mode;
+      loadMistakes();
+    };
+  });
+
+  $("#btnStartMock").onclick = startMockExam;
+
+  // 草稿板绑定
+  mainPad = createScratchpad($("#mainScratchCanvas"));
+  drawerPad = createScratchpad($("#drawerScratchCanvas"));
+  let bgMode = 0;
+  const bgClasses = ["paper-grid", "paper-lined", ""];
+  const bgNames = ["网格纸", "横线纸", "空白纸"];
+
+  $$("[data-color]").forEach((btn) => {
+    btn.onclick = () => {
+      $$("[data-color]").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      mainPad.setColor(btn.dataset.color);
+      $("#mainPadEraser").classList.remove("btn-primary");
+    };
+  });
+  $("#mainPadEraser").onclick = (e) => {
+    const on = mainPad.toggleEraser();
+    e.target.classList.toggle("btn-primary", on);
+  };
+  $("#mainPadBg").onclick = (e) => {
+    bgMode = (bgMode + 1) % 3;
+    const stage = $("#mainCanvasStage");
+    stage.classList.remove("paper-grid", "paper-lined");
+    if (bgClasses[bgMode]) stage.classList.add(bgClasses[bgMode]);
+    e.target.textContent = bgNames[bgMode];
+  };
+  $("#mainPadUndo").onclick = () => mainPad.undo();
+  $("#mainPadClear").onclick = () => mainPad.clear();
+
+  $$("[data-drawer-color]").forEach((btn) => {
+    btn.onclick = () => {
+      $$("[data-drawer-color]").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      drawerPad.setColor(btn.dataset.drawerColor);
+    };
+  });
+  $("#drawerEraser").onclick = () => drawerPad.toggleEraser();
+  $("#drawerUndo").onclick = () => drawerPad.undo();
+  $("#drawerClear").onclick = () => drawerPad.clear();
+  $("#drawerClose").onclick = () => { $("#padDrawer").hidden = true; };
+
+  // 导入 & 备份
+  $$("#importFormatTabs .seg-btn").forEach((btn) => {
+    btn.onclick = () => {
+      $$("#importFormatTabs .seg-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      state.importFormat = btn.dataset.fmt;
+      $("#mdMetaFields").hidden = state.importFormat !== "markdown";
+    };
+  });
+
+  $("#importFileInput").onchange = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    $("#importContent").value = await file.text();
+    if (file.name.endsWith(".md")) $$("#importFormatTabs .seg-btn").find((b) => b.dataset.fmt === "markdown")?.click();
+    else $$("#importFormatTabs .seg-btn").find((b) => b.dataset.fmt === "json")?.click();
+  };
+
+  $("#btnExportBackup").onclick = async () => {
+    const payload = isOfflineMode() ? loadOfflineDB() : await api(`/api/overview`);
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `examflow-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+    showToast("备份文件已导出");
+  };
+
+  $("#importBackupInput").onchange = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const parsed = JSON.parse(await file.text());
+      if (isOfflineMode() && parsed.subjects && parsed.questions) {
+        saveOfflineDB(parsed);
+        showToast("已恢复离线进度与题库");
+        await loadChapters();
+        await loadOverview();
+      } else {
+        showToast("备份格式不匹配");
+      }
+    } catch {
+      showToast("备份文件解析失败");
+    }
+  };
+
+  $("#createSubjectForm").onsubmit = async (e) => {
+    e.preventDefault();
+    const res = await api("/api/subjects", {
+      method: "POST",
+      body: JSON.stringify(Object.fromEntries(new FormData(e.target).entries())),
+    });
+    state.subjectId = res.id;
+    e.target.reset();
+    showToast(`科目「${res.name}」已创建`);
+    await loadChapters();
+    await loadOverview();
+  };
+
+  $("#importForm").onsubmit = async (e) => {
+    e.preventDefault();
+    const content = $("#importContent").value.trim();
+    if (!content) {
+      showToast("请先输入或上传题库内容");
+      return;
+    }
+    const resEl = $("#importResult");
+    try {
+      const payload = state.importFormat === "json"
+        ? { format: "json", payload: content }
+        : { format: "markdown", subject_name: $("#importSubjectName").value.trim() || "未命名科目", content };
+      const res = await api("/api/import", { method: "POST", body: JSON.stringify(payload) });
+      resEl.hidden = false;
+      resEl.textContent = `导入成功：${res.subject_name} 新增 ${res.questions_added} 题、更新 ${res.questions_updated} 题、新增 ${res.flashcards_added} 张公式卡`;
+      state.subjectId = res.subject_id;
+      await loadChapters();
+      await loadOverview();
+    } catch (err) {
+      showToast(err.message);
+    }
+  };
+}
+
+async function init() {
+  applyTheme(localStorage.getItem("examflow_theme") || "light");
+  if (!isOfflineMode() && "serviceWorker" in navigator) {
+    navigator.serviceWorker.register("/sw.js").catch(() => {});
+  }
+  bindEvents();
+  await loadOverview();
+  await loadChapters();
+}
+
+init();
+
+</script>
+</body>
+</html>

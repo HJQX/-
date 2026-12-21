@@ -1,0 +1,12 @@
+# 隐私保护：不上传原始复习文档与本地数据库
+imports/
+data/*.db
+data/*.db-wal
+data/*.db-shm
+__pycache__/
+*.pyc
+.pytest_cache/
+android-apk/.gradle/
+android-apk/build/
+android-apk/app/build/
+*.apk

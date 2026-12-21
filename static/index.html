@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="theme-color" content="#4f46e5" />
+  <title>ExamFlow · 期末复习工作台</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="stylesheet" href="/styles.css" />
+  <!-- KaTeX 数学公式渲染（联网时自动渲染高清排版；离线时保留可读原文） -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 桌面端侧边栏 -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-logo">∑</div>
+        <div>
+          <div class="brand-name">ExamFlow</div>
+          <div class="brand-sub" id="modeSubtitle">多科目期末复习工作台</div>
+        </div>
+      </div>
+
+      <div class="subject-switcher">
+        <label for="subjectSelect">当前复习科目</label>
+        <select id="subjectSelect"></select>
+      </div>
+
+      <nav class="nav-list" id="desktopNav">
+        <button class="nav-item active" data-view="dashboard">
+          <span class="nav-icon">📊</span><span>复习总览</span>
+        </button>
+        <button class="nav-item" data-view="practice">
+          <span class="nav-icon">✍️</span><span>在线刷题</span>
+        </button>
+        <button class="nav-item" data-view="scratchpad">
+          <span class="nav-icon">📝</span><span>草稿板</span>
+        </button>
+        <button class="nav-item" data-view="mistakes">
+          <span class="nav-icon">🧠</span><span>错题本 &amp; 艾宾浩斯</span>
+          <span class="nav-badge" id="badgeMistakes" hidden>0</span>
+        </button>
+        <button class="nav-item" data-view="flashcards">
+          <span class="nav-icon">🗂️</span><span>公式速查卡</span>
+        </button>
+        <button class="nav-item" data-view="mock">
+          <span class="nav-icon">⏱️</span><span>模拟自测</span>
+        </button>
+        <button class="nav-item" data-view="import">
+          <span class="nav-icon">📥</span><span>导入与备份</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="theme-toggle" id="themeToggle" type="button">
+          <span id="themeIcon">🌙</span>
+          <span id="themeLabel">深色模式</span>
+        </button>
+        <div class="lan-hint" id="lanHint"></div>
+      </div>
+    </aside>
+
+    <!-- 主内容区 -->
+    <main class="main-content">
+      <header class="mobile-header">
+        <div class="mobile-brand">∑ ExamFlow</div>
+        <div class="mobile-actions">
+          <select id="mobileSubjectSelect" aria-label="选择科目"></select>
+          <button class="icon-btn" id="mobilePadBtn" aria-label="打开草稿板" title="打草稿">✏️</button>
+          <button class="icon-btn" id="mobileThemeToggle" aria-label="切换主题">🌙</button>
+        </div>
+      </header>
+
+      <div class="view-container">
+        <!-- 1. 复习总览 -->
+        <section class="view active" id="view-dashboard">
+          <div class="hero-card" id="heroCard"></div>
+          <div class="stats-grid" id="statsGrid"></div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <h2>题型 / 章节掌握进度</h2>
+              <button class="btn btn-primary btn-sm" id="btnStartDue">去刷到期/错题</button>
+            </div>
+            <div class="chapter-list" id="chapterStats"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <h2>全部科目</h2>
+              <button class="btn btn-ghost btn-sm" data-goto="import">+ 导入 / 备份</button>
+            </div>
+            <div class="subject-cards" id="subjectCards"></div>
+          </div>
+        </section>
+
+        <!-- 2. 在线刷题 -->
+        <section class="view" id="view-practice">
+          <div class="toolbar">
+            <select id="practiceChapter"><option value="">全部章节</option></select>
+            <select id="practiceType">
+              <option value="">全部题型</option>
+              <option value="判断题">判断题</option>
+              <option value="选择题">选择题</option>
+              <option value="填空题">填空题</option>
+              <option value="多选题">多选题</option>
+              <option value="解答题">解答题</option>
+            </select>
+            <select id="practiceMode">
+              <option value="all">全部题目</option>
+              <option value="unseen">仅未刷过</option>
+              <option value="due">到期应复习</option>
+              <option value="mistakes">仅错题</option>
+            </select>
+            <input type="search" id="practiceSearch" placeholder="搜索题干 / 知识点..." />
+          </div>
+          <div id="practiceArea"></div>
+        </section>
+
+        <!-- 3. 独立草稿板 -->
+        <section class="view" id="view-scratchpad">
+          <div class="panel scratchpad-panel">
+            <div class="panel-header">
+              <div>
+                <h2>手写演算草稿页</h2>
+                <p class="muted">支持手机/平板手指或触控笔演算，切换页面不会自动清空。</p>
+              </div>
+              <div class="pad-tools" id="mainPadTools">
+                <button class="pad-chip active" data-color="#111827" title="黑色画笔" style="background:#111827;"></button>
+                <button class="pad-chip" data-color="#2563eb" title="蓝色画笔" style="background:#2563eb;"></button>
+                <button class="pad-chip" data-color="#dc2626" title="红色画笔" style="background:#dc2626;"></button>
+                <button class="btn btn-ghost btn-sm" id="mainPadEraser">橡皮</button>
+                <button class="btn btn-ghost btn-sm" id="mainPadBg">网格纸</button>
+                <button class="btn btn-ghost btn-sm" id="mainPadUndo">撤销</button>
+                <button class="btn btn-danger btn-sm" id="mainPadClear">清空</button>
+              </div>
+            </div>
+            <div class="canvas-stage paper-grid" id="mainCanvasStage">
+              <canvas id="mainScratchCanvas"></canvas>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. 错题本 & 艾宾浩斯 -->
+        <section class="view" id="view-mistakes">
+          <div class="panel-header-bar">
+            <div>
+              <h2>错题本与艾宾浩斯复习队列</h2>
+              <p class="muted">答错或选「不会」自动入库；连续 2 次评为「掌握」后自动移出活跃错题本。</p>
+            </div>
+            <div class="segmented" id="mistakeFilter">
+              <button class="seg-btn active" data-mode="mistakes">活跃错题</button>
+              <button class="seg-btn" data-mode="due">到期提醒</button>
+            </div>
+          </div>
+          <div id="mistakesList" class="card-stack"></div>
+        </section>
+
+        <!-- 5. 公式速查卡 -->
+        <section class="view" id="view-flashcards">
+          <div class="toolbar toolbar-2">
+            <select id="fcChapter"><option value="">全部章节</option></select>
+            <span class="muted" id="fcProgress" style="align-self:center;text-align:right;"></span>
+          </div>
+          <div id="flashcardStage"></div>
+        </section>
+
+        <!-- 6. 模拟自测 -->
+        <section class="view" id="view-mock">
+          <div class="panel" id="mockSetup">
+            <h2>考前限时模拟自测</h2>
+            <p class="muted">从当前科目随机抽取题目进行自测，交卷后自动统计得分并将错题加入错题本。</p>
+            <div class="form-row">
+              <label>
+                抽取题量
+                <input type="number" id="mockCount" min="1" max="30" value="10" />
+              </label>
+              <label>
+                倒计时（分钟）
+                <input type="number" id="mockMinutes" min="5" max="180" value="30" />
+              </label>
+            </div>
+            <button class="btn btn-primary" id="btnStartMock">开始模拟自测</button>
+          </div>
+          <div id="mockActive" hidden></div>
+          <div id="mockResult" hidden></div>
+        </section>
+
+        <!-- 7. 导入与备份管理 -->
+        <section class="view" id="view-import">
+          <div class="panel">
+            <h2>学习进度备份与恢复</h2>
+            <p class="muted">在手机/平板离线使用时，可随时导出全部刷题进度、错题和笔记，换设备或更新题库都不会丢进度。</p>
+            <div class="btn-group" style="margin-top:12px;">
+              <button class="btn btn-primary btn-sm" id="btnExportBackup">导出进度备份 (.json)</button>
+              <label class="btn btn-ghost btn-sm" style="display:inline-flex;align-items:center;cursor:pointer;margin:0;">
+                导入进度备份 (.json)
+                <input type="file" id="importBackupInput" accept=".json" hidden />
+              </label>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="panel">
+              <h2>新建科目</h2>
+              <form id="createSubjectForm" class="stack-form">
+                <label>科目名称 *
+                  <input type="text" name="name" required placeholder="例如：线性代数" />
+                </label>
+                <label>课程代码
+                  <input type="text" name="code" placeholder="例如：MATH102" />
+                </label>
+                <label>考试日期
+                  <input type="date" name="exam_date" />
+                </label>
+                <label>主题色
+                  <input type="color" name="color" value="#0ea5e9" />
+                </label>
+                <button class="btn btn-primary" type="submit">创建科目</button>
+              </form>
+            </div>
+
+            <div class="panel">
+              <h2>批量导入新科目 / 题库包</h2>
+              <div class="segmented" id="importFormatTabs">
+                <button class="seg-btn active" type="button" data-fmt="json">JSON 题库包</button>
+                <button class="seg-btn" type="button" data-fmt="markdown">Markdown</button>
+              </div>
+              <form id="importForm" class="stack-form" style="margin-top: 12px;">
+                <div id="mdMetaFields" hidden>
+                  <label>导入到科目名称 *
+                    <input type="text" id="importSubjectName" placeholder="例如：线性代数" />
+                  </label>
+                </div>
+                <label>上传题库文件（.json / .md）
+                  <input type="file" id="importFileInput" accept=".json,.md,.txt" />
+                </label>
+                <label>或直接粘贴内容
+                  <textarea id="importContent" rows="8" placeholder="支持粘贴标准 ExamFlow JSON 题库包或 Markdown 题库文本"></textarea>
+                </label>
+                <button class="btn btn-primary" type="submit">合并导入（保留已有进度）</button>
+              </form>
+              <div id="importResult" class="toast-inline" hidden></div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- 悬浮草稿板弹窗（刷题时随时打开演算） -->
+    <div class="pad-drawer" id="padDrawer" hidden>
+      <div class="pad-drawer-header">
+        <strong>✏️ 演算草稿板</strong>
+        <div class="pad-tools">
+          <button class="pad-chip active" data-drawer-color="#111827" style="background:#111827;"></button>
+          <button class="pad-chip" data-drawer-color="#2563eb" style="background:#2563eb;"></button>
+          <button class="pad-chip" data-drawer-color="#dc2626" style="background:#dc2626;"></button>
+          <button class="btn btn-ghost btn-sm" id="drawerEraser">橡皮</button>
+          <button class="btn btn-ghost btn-sm" id="drawerUndo">撤销</button>
+          <button class="btn btn-danger btn-sm" id="drawerClear">清空</button>
+          <button class="btn btn-primary btn-sm" id="drawerClose">收起</button>
+        </div>
+      </div>
+      <div class="canvas-stage drawer-canvas paper-grid">
+        <canvas id="drawerScratchCanvas"></canvas>
+      </div>
+    </div>
+
+    <!-- 手机端底部导航栏 -->
+    <nav class="mobile-nav" id="mobileNav">
+      <button class="m-nav-item active" data-view="dashboard"><span>📊</span>总览</button>
+      <button class="m-nav-item" data-view="practice"><span>✍️</span>刷题</button>
+      <button class="m-nav-item" data-view="scratchpad"><span>📝</span>草稿</button>
+      <button class="m-nav-item" data-view="mistakes"><span>🧠</span>错题</button>
+      <button class="m-nav-item" data-view="flashcards"><span>🗂️</span>卡片</button>
+    </nav>
+  </div>
+
+  <div class="toast" id="toast" hidden></div>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
