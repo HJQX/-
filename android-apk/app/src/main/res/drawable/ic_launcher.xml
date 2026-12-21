@@ -1,13 +1,64 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
+
+    <!-- 星空紫蓝圆角渐变背景 -->
+    <path android:pathData="M24,0 L84,0 A24,24 0 0 1 108,24 L108,84 A24,24 0 0 1 84,108 L24,108 A24,24 0 0 1 0,84 L0,24 A24,24 0 0 1 24,0 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:startX="0"
+                android:startY="0"
+                android:endX="108"
+                android:endY="108"
+                android:type="linear">
+                <item android:color="#1E1B4B" android:offset="0.0" />
+                <item android:color="#4F46E5" android:offset="0.52" />
+                <item android:color="#0EA5E9" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- 右上柔和紫粉星云光晕 -->
     <path
-        android:fillColor="#4F46E5"
-        android:pathData="M24,0 L84,0 A24,24 0 0 1 108,24 L108,84 A24,24 0 0 1 84,108 L24,108 A24,24 0 0 1 0,84 L0,24 A24,24 0 0 1 24,0 Z" />
-    <!-- ∑ 符号矢量路径 -->
+        android:fillColor="#44C084FC"
+        android:pathData="M82,22 m-26,0 a26,26 0 1,0 52,0 a26,26 0 1,0 -52,0" />
+
+    <!-- 左下青蓝星云光晕 -->
+    <path
+        android:fillColor="#3322D3EE"
+        android:pathData="M24,84 m-24,0 a24,24 0 1,0 48,0 a24,24 0 1,0 -48,0" />
+
+    <!-- 顶部微弱玻璃高光弧 -->
+    <path
+        android:fillColor="#18FFFFFF"
+        android:pathData="M0,24 A24,24 0 0 1 24,0 L84,0 A24,24 0 0 1 108,24 L108,42 Q54,60 0,38 Z" />
+
+    <!-- 闪烁四角星（右上主星） -->
+    <path
+        android:fillColor="#FFFBEB"
+        android:pathData="M80,18 L82.2,23.8 L88,26 L82.2,28.2 L80,34 L77.8,28.2 L72,26 L77.8,23.8 Z" />
+
+    <!-- 闪烁小星（左下） -->
+    <path
+        android:fillColor="#E0F2FE"
+        android:pathData="M24,72 L25.3,75.7 L29,77 L25.3,78.3 L24,82 L22.7,78.3 L19,77 L22.7,75.7 Z" />
+
+    <!-- 远景星点 -->
+    <path android:fillColor="#CCFFFFFF" android:pathData="M28,22 m-1.8,0 a1.8,1.8 0 1,0 3.6,0 a1.8,1.8 0 1,0 -3.6,0" />
+    <path android:fillColor="#99FDE68A" android:pathData="M88,74 m-1.5,0 a1.5,1.5 0 1,0 3,0 a1.5,1.5 0 1,0 -3,0" />
+    <path android:fillColor="#AAFFFFFF" android:pathData="M62,15 m-1.1,0 a1.1,1.1 0 1,0 2.2,0 a1.1,1.1 0 1,0 -2.2,0" />
+    <path android:fillColor="#99FFFFFF" android:pathData="M36,88 m-1.2,0 a1.2,1.2 0 1,0 2.4,0 a1.2,1.2 0 1,0 -2.4,0" />
+
+    <!-- ∑ 外发光底影 -->
+    <path
+        android:fillColor="#4022D3EE"
+        android:pathData="M73,31 L33,31 L33,38 L55,56 L33,74 L33,81 L73,81 L73,72 L46,72 L66,56 L46,40 L73,40 Z" />
+
+    <!-- 纯白立体 ∑ 符号 -->
     <path
         android:fillColor="#FFFFFF"
-        android:pathData="M74,28 L34,28 L34,35 L56,54 L34,73 L34,80 L74,80 L74,71 L47,71 L67,54 L47,37 L74,37 Z" />
+        android:pathData="M72,29 L32,29 L32,36 L54,54 L32,72 L32,79 L72,79 L72,70 L45,70 L65,54 L45,38 L72,38 Z" />
 </vector>

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="light">
+<html lang="zh-CN" data-theme="starry">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
@@ -33,33 +33,27 @@
 
       <nav class="nav-list" id="desktopNav">
         <button class="nav-item active" data-view="dashboard">
-          <span class="nav-icon">📊</span><span>复习总览</span>
+          <span class="nav-icon">🏠</span><span>今日</span>
         </button>
         <button class="nav-item" data-view="practice">
-          <span class="nav-icon">✍️</span><span>在线刷题</span>
-        </button>
-        <button class="nav-item" data-view="scratchpad">
-          <span class="nav-icon">📝</span><span>草稿板</span>
+          <span class="nav-icon">✍️</span><span>刷题</span>
         </button>
         <button class="nav-item" data-view="mistakes">
-          <span class="nav-icon">🧠</span><span>错题本 &amp; 艾宾浩斯</span>
+          <span class="nav-icon">🧠</span><span>错题</span>
           <span class="nav-badge" id="badgeMistakes" hidden>0</span>
         </button>
         <button class="nav-item" data-view="flashcards">
-          <span class="nav-icon">🗂️</span><span>公式速查卡</span>
+          <span class="nav-icon">🗂️</span><span>卡片</span>
         </button>
-        <button class="nav-item" data-view="mock">
-          <span class="nav-icon">⏱️</span><span>模拟自测</span>
-        </button>
-        <button class="nav-item" data-view="import">
-          <span class="nav-icon">📥</span><span>导入与备份</span>
+        <button class="nav-item" data-view="more">
+          <span class="nav-icon">✨</span><span>更多</span>
         </button>
       </nav>
 
       <div class="sidebar-footer">
         <button class="theme-toggle" id="themeToggle" type="button">
-          <span id="themeIcon">🌙</span>
-          <span id="themeLabel">深色模式</span>
+          <span id="themeIcon">🍬</span>
+          <span id="themeLabel">切到马卡龙风</span>
         </button>
         <div class="lan-hint" id="lanHint"></div>
       </div>
@@ -68,16 +62,19 @@
     <!-- 主内容区 -->
     <main class="main-content">
       <header class="mobile-header">
-        <div class="mobile-brand">∑ ExamFlow</div>
+        <div class="mobile-brand">
+          <span class="mobile-logo-dot">∑</span>
+          <span>ExamFlow</span>
+        </div>
         <div class="mobile-actions">
           <select id="mobileSubjectSelect" aria-label="选择科目"></select>
           <button class="icon-btn" id="mobilePadBtn" aria-label="打开草稿板" title="打草稿">✏️</button>
-          <button class="icon-btn" id="mobileThemeToggle" aria-label="切换主题">🌙</button>
+          <button class="icon-btn" id="mobileThemeToggle" aria-label="切换皮肤" title="切换星空/马卡龙">🍬</button>
         </div>
       </header>
 
       <div class="view-container">
-        <!-- 1. 复习总览 -->
+        <!-- 1. 今日（聚焦当日学习节奏，与其他 Tab 平级） -->
         <section class="view active" id="view-dashboard">
           <div class="hero-card" id="heroCard"></div>
           <div class="stats-grid" id="statsGrid"></div>
@@ -85,15 +82,48 @@
           <div class="panel">
             <div class="panel-header">
               <h2>题型 / 章节掌握进度</h2>
-              <button class="btn btn-primary btn-sm" id="btnStartDue">去刷到期/错题</button>
+              <button class="btn btn-primary btn-sm" id="btnStartDue">复习到期题</button>
             </div>
             <div class="chapter-list" id="chapterStats"></div>
+          </div>
+        </section>
+
+        <!-- 8. 更多（工具箱：独立草稿页 / 模拟自测 / 导入备份 / 皮肤切换 / 科目切换） -->
+        <section class="view" id="view-more">
+          <div class="panel-header-bar">
+            <div>
+              <h2>学习工具箱</h2>
+              <p class="muted">草稿演算、考前模考、皮肤切换与多科目管理都在这里。</p>
+            </div>
+          </div>
+
+          <div class="hub-grid">
+            <button class="hub-card" data-goto="scratchpad">
+              <div class="hub-icon" style="background:var(--stat-1-bg);color:var(--stat-1-fg);">📝</div>
+              <div class="hub-title">全屏草稿板</div>
+              <div class="hub-desc">网格 / 横线 / 空白纸自由演算</div>
+            </button>
+            <button class="hub-card" data-goto="mock">
+              <div class="hub-icon" style="background:var(--stat-3-bg);color:var(--stat-3-fg);">⏱️</div>
+              <div class="hub-title">模拟自测</div>
+              <div class="hub-desc">随机抽题限时考，自动收录错题</div>
+            </button>
+            <button class="hub-card" data-goto="import">
+              <div class="hub-icon" style="background:var(--stat-2-bg);color:var(--stat-2-fg);">📥</div>
+              <div class="hub-title">导入与备份</div>
+              <div class="hub-desc">新增科目、导入 JSON、导出进度</div>
+            </button>
+            <button class="hub-card" id="hubThemeCard" type="button">
+              <div class="hub-icon" style="background:var(--stat-4-bg);color:var(--stat-4-fg);">🎨</div>
+              <div class="hub-title">切换主题皮肤</div>
+              <div class="hub-desc" id="hubThemeDesc">当前：星空紫蓝玻璃风</div>
+            </button>
           </div>
 
           <div class="panel">
             <div class="panel-header">
               <h2>全部科目</h2>
-              <button class="btn btn-ghost btn-sm" data-goto="import">+ 导入 / 备份</button>
+              <button class="btn btn-ghost btn-sm" data-goto="import">+ 新建科目</button>
             </div>
             <div class="subject-cards" id="subjectCards"></div>
           </div>
@@ -271,13 +301,13 @@
       </div>
     </div>
 
-    <!-- 手机端底部导航栏 -->
+    <!-- 手机端底部导航栏（5 个完全平级的高频入口） -->
     <nav class="mobile-nav" id="mobileNav">
-      <button class="m-nav-item active" data-view="dashboard"><span>📊</span>总览</button>
+      <button class="m-nav-item active" data-view="dashboard"><span>🏠</span>今日</button>
       <button class="m-nav-item" data-view="practice"><span>✍️</span>刷题</button>
-      <button class="m-nav-item" data-view="scratchpad"><span>📝</span>草稿</button>
       <button class="m-nav-item" data-view="mistakes"><span>🧠</span>错题</button>
       <button class="m-nav-item" data-view="flashcards"><span>🗂️</span>卡片</button>
+      <button class="m-nav-item" data-view="more"><span>✨</span>更多</button>
     </nav>
   </div>
 

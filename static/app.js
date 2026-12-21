@@ -458,28 +458,34 @@ async function api(url, opts = {}) {
   return data;
 }
 
-/* ---------------- 主题与导航 ---------------- */
+/* ---------------- 双皮肤主题（星空紫蓝玻璃风 ↔ 清爽活力马卡龙风） ---------------- */
 function applyTheme(theme) {
-  document.documentElement.setAttribute("data-theme", theme);
-  localStorage.setItem("examflow_theme", theme);
-  const isDark = theme === "dark";
-  $("#themeIcon").textContent = isDark ? "☀️" : "🌙";
-  $("#themeLabel").textContent = isDark ? "浅色模式" : "深色模式";
-  $("#mobileThemeToggle").textContent = isDark ? "☀️" : "🌙";
+  const normalized = theme === "macaron" || theme === "light" ? "macaron" : "starry";
+  document.documentElement.setAttribute("data-theme", normalized);
+  localStorage.setItem("examflow_theme", normalized);
+  const isStarry = normalized === "starry";
+  $("#themeIcon").textContent = isStarry ? "🍬" : "🌌";
+  $("#themeLabel").textContent = isStarry ? "切到马卡龙风" : "切到星空玻璃风";
+  $("#mobileThemeToggle").textContent = isStarry ? "🍬" : "🌌";
+  const hubDesc = $("#hubThemeDesc");
+  if (hubDesc) hubDesc.textContent = isStarry ? "当前：星空紫蓝玻璃风" : "当前：清爽活力马卡龙风";
 }
 
 function toggleTheme() {
-  const cur = document.documentElement.getAttribute("data-theme") || "light";
-  applyTheme(cur === "dark" ? "light" : "dark");
+  const cur = document.documentElement.getAttribute("data-theme") || "starry";
+  const next = cur === "starry" ? "macaron" : "starry";
+  applyTheme(next);
+  showToast(next === "starry" ? "已切换为 🌌 星空紫蓝玻璃风" : "已切换为 🍬 清爽活力马卡龙风");
 }
 
 function switchView(view) {
   state.view = view;
+  const navHighlight = ["scratchpad", "mock", "import"].includes(view) ? "more" : view;
   $$(".view").forEach((v) => v.classList.toggle("active", v.id === `view-${view}`));
-  $$(".nav-item").forEach((b) => b.classList.toggle("active", b.dataset.view === view));
-  $$(".m-nav-item").forEach((b) => b.classList.toggle("active", b.dataset.view === view));
+  $$(".nav-item").forEach((b) => b.classList.toggle("active", b.dataset.view === navHighlight));
+  $$(".m-nav-item").forEach((b) => b.classList.toggle("active", b.dataset.view === navHighlight));
 
-  if (view === "dashboard") loadOverview();
+  if (view === "dashboard" || view === "more") loadOverview();
   if (view === "practice") loadPractice();
   if (view === "mistakes") loadMistakes();
   if (view === "flashcards") loadFlashcards();
@@ -518,34 +524,37 @@ async function loadOverview() {
   }
 
   if (active) {
-    const daysText = active.days_left === null ? "未设" : active.days_left >= 0 ? `${active.days_left}` : "已考";
-    const daysSub = active.days_left === null ? "未设置考试日" : active.days_left >= 0 ? `距离 ${active.exam_date} 考试` : "已完成考试";
+    const daysText = active.days_left === null ? "未设" : active.days_left >= 0 ? `${active.days_left}天` : "已考";
+    const daysSub = active.days_left === null ? "点击右上设置考试日" : active.days_left >= 0 ? `距离 ${active.exam_date} 考试` : "已完成考试";
     $("#heroCard").innerHTML = `
       <div>
-        <h1>${esc(active.name)}</h1>
-        <div class="hero-meta">${esc(active.description || "专注薄弱点与高频题型，稳稳拿下期末高分")}</div>
-        <div class="btn-group" style="margin-top:14px;">
-          <button class="btn btn-sm" style="background:#fff;color:#4f46e5;" id="heroPracticeBtn">开始刷题</button>
-          <button class="btn btn-sm" style="background:rgba(255,255,255,.18);color:#fff;" id="heroPadBtn">打开草稿板</button>
-          <button class="btn btn-sm" style="background:rgba(255,255,255,.18);color:#fff;" id="heroCardsBtn">背公式卡</button>
-        </div>
+        <div class="hero-title">${esc(active.name)}</div>
+        <div class="hero-countdown">${daysText}</div>
+        <div class="hero-subtitle">${daysSub}</div>
       </div>
-      <div class="countdown-box">
-        <div class="countdown-num">${daysText}</div>
-        <div class="countdown-label">${daysSub}</div>
-      </div>
+      <button class="hero-cta" id="heroPracticeBtn">继续刷题 →</button>
     `;
     $("#heroPracticeBtn").onclick = () => switchView("practice");
-    $("#heroPadBtn").onclick = () => switchView("scratchpad");
-    $("#heroCardsBtn").onclick = () => switchView("flashcards");
   }
 
   $("#statsGrid").innerHTML = active
     ? `
-      <div class="stat-card"><div class="stat-label">掌握度</div><div class="stat-value" style="color:var(--ok)">${active.mastery_pct}%</div></div>
-      <div class="stat-card"><div class="stat-label">今日待复习</div><div class="stat-value" style="color:var(--primary)">${active.due_questions}</div></div>
-      <div class="stat-card"><div class="stat-label">活跃错题</div><div class="stat-value" style="color:var(--danger)">${active.mistake_questions}</div></div>
-      <div class="stat-card"><div class="stat-label">今日已刷 / 连续打卡</div><div class="stat-value">${data.reviewed_today} <span style="font-size:14px;color:var(--text-muted)">/ ${data.streak_days}天</span></div></div>
+      <div class="stat-card s1">
+        <div class="stat-top"><span class="stat-icon">🏅</span><div class="stat-value">${active.mastery_pct}%</div></div>
+        <div class="stat-label">掌握度</div>
+      </div>
+      <div class="stat-card s2">
+        <div class="stat-top"><span class="stat-icon">✏️</span><div class="stat-value">${data.reviewed_today}</div></div>
+        <div class="stat-label">今日已刷</div>
+      </div>
+      <div class="stat-card s3">
+        <div class="stat-top"><span class="stat-icon">⏰</span><div class="stat-value">${active.due_questions}</div></div>
+        <div class="stat-label">今日待复习</div>
+      </div>
+      <div class="stat-card s4">
+        <div class="stat-top"><span class="stat-icon">🔥</span><div class="stat-value">${data.streak_days}天</div></div>
+        <div class="stat-label">连续打卡</div>
+      </div>
     `
     : "";
 
@@ -1199,6 +1208,8 @@ let drawerPad = null;
 function bindEvents() {
   $("#themeToggle").onclick = toggleTheme;
   $("#mobileThemeToggle").onclick = toggleTheme;
+  const hubTheme = $("#hubThemeCard");
+  if (hubTheme) hubTheme.onclick = toggleTheme;
   $("#mobilePadBtn").onclick = () => { $("#padDrawer").hidden = false; drawerPad?.resize(); };
 
   $$("[data-view]").forEach((btn) => { btn.onclick = () => switchView(btn.dataset.view); });
@@ -1363,7 +1374,7 @@ function bindEvents() {
 }
 
 async function init() {
-  applyTheme(localStorage.getItem("examflow_theme") || "light");
+  applyTheme(localStorage.getItem("examflow_theme") || "starry");
   if (!isOfflineMode() && "serviceWorker" in navigator) {
     navigator.serviceWorker.register("/sw.js").catch(() => {});
   }
