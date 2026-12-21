@@ -98,27 +98,38 @@
           </div>
 
           <div class="hub-grid">
+            <button class="hub-card" id="hubPhotoLocateCard" type="button">
+              <div class="hub-icon" style="background:var(--stat-3-bg);color:var(--stat-3-fg);">📷</div>
+              <div class="hub-title">拍题精准定位</div>
+              <div class="hub-desc">拍 PPT / 试卷离线定位原题</div>
+            </button>
             <button class="hub-card" data-goto="scratchpad">
               <div class="hub-icon" style="background:var(--stat-1-bg);color:var(--stat-1-fg);">📝</div>
               <div class="hub-title">全屏草稿板</div>
               <div class="hub-desc">网格 / 横线 / 空白纸自由演算</div>
             </button>
             <button class="hub-card" data-goto="mock">
-              <div class="hub-icon" style="background:var(--stat-3-bg);color:var(--stat-3-fg);">⏱️</div>
+              <div class="hub-icon" style="background:var(--stat-2-bg);color:var(--stat-2-fg);">⏱️</div>
               <div class="hub-title">模拟自测</div>
               <div class="hub-desc">随机抽题限时考，自动收录错题</div>
             </button>
             <button class="hub-card" data-goto="import">
-              <div class="hub-icon" style="background:var(--stat-2-bg);color:var(--stat-2-fg);">📥</div>
+              <div class="hub-icon" style="background:var(--stat-4-bg);color:var(--stat-4-fg);">📥</div>
               <div class="hub-title">导入与备份</div>
               <div class="hub-desc">新增科目、导入 JSON、导出进度</div>
             </button>
             <button class="hub-card" id="hubThemeCard" type="button">
-              <div class="hub-icon" style="background:var(--stat-4-bg);color:var(--stat-4-fg);">🎨</div>
+              <div class="hub-icon" style="background:var(--stat-1-bg);color:var(--stat-1-fg);">🎨</div>
               <div class="hub-title">切换主题皮肤</div>
               <div class="hub-desc" id="hubThemeDesc">当前：星空紫蓝玻璃风</div>
             </button>
+            <button class="hub-card" data-goto="settings" type="button">
+              <div class="hub-icon" style="background:var(--stat-3-bg);color:var(--stat-3-fg);">⚙️</div>
+              <div class="hub-title">偏好设置</div>
+              <div class="hub-desc">挂宠 82px / 音效 / 字号 / 考试日</div>
+            </button>
           </div>
+          <input type="file" id="mascotCustomFile" accept="image/*" hidden />
 
           <div class="panel">
             <div class="panel-header">
@@ -147,7 +158,10 @@
               <option value="due">到期应复习</option>
               <option value="mistakes">仅错题</option>
             </select>
-            <input type="search" id="practiceSearch" placeholder="搜索题干 / 知识点..." />
+            <div class="search-locate-row">
+              <input type="search" id="practiceSearch" placeholder="搜索题干 / 知识点..." />
+              <button class="btn btn-primary btn-sm locate-btn" id="btnPhotoLocate" type="button" title="拍照或粘贴识别定位原题">📷 拍题</button>
+            </div>
           </div>
           <div id="practiceArea"></div>
         </section>
@@ -219,6 +233,181 @@
           </div>
           <div id="mockActive" hidden></div>
           <div id="mockResult" hidden></div>
+        </section>
+
+        <!-- 9. 独立偏好设置页 -->
+        <section class="view" id="view-settings">
+          <div class="panel-header-bar">
+            <div>
+              <h2>⚙️ 设置与个性化</h2>
+              <p class="muted">所有设置自动保存在本机，断网也生效。</p>
+            </div>
+            <button class="btn btn-ghost btn-sm" data-goto="more" type="button">← 返回更多</button>
+          </div>
+
+          <div class="panel">
+            <h2>🎨 外观与排版</h2>
+            <div class="setting-list">
+              <div class="setting-row">
+                <div>
+                  <div class="setting-title">主题皮肤</div>
+                  <div class="muted">星空紫蓝玻璃风 ↔ 清爽活力马卡龙风</div>
+                </div>
+                <div class="segmented" id="setThemeSeg">
+                  <button class="seg-btn" type="button" data-set-theme="starry">🌌 星空</button>
+                  <button class="seg-btn" type="button" data-set-theme="macaron">🍬 马卡龙</button>
+                </div>
+              </div>
+              <div class="setting-row">
+                <div>
+                  <div class="setting-title">题干与公式字号</div>
+                  <div class="muted">调整刷题与解析的阅读大小</div>
+                </div>
+                <div class="segmented" id="setFontSeg">
+                  <button class="seg-btn" type="button" data-set-font="compact">紧凑</button>
+                  <button class="seg-btn" type="button" data-set-font="normal">标准</button>
+                  <button class="seg-btn" type="button" data-set-font="large">舒适</button>
+                </div>
+              </div>
+              <div class="setting-row">
+                <div>
+                  <div class="setting-title">草稿板默认纸张</div>
+                  <div class="muted">打开草稿板时默认使用的背景</div>
+                </div>
+                <select id="setPadPaper" class="setting-select">
+                  <option value="paper-grid">网格纸</option>
+                  <option value="paper-lined">横线纸</option>
+                  <option value="">空白纸</option>
+                </select>
+              </div>
+              <div class="setting-row">
+                <div>
+                  <div class="setting-title">草稿画笔粗细</div>
+                  <div class="muted">书写公式下标/分式更顺手</div>
+                </div>
+                <div class="segmented" id="setPenSeg">
+                  <button class="seg-btn" type="button" data-set-pen="1.8">细</button>
+                  <button class="seg-btn" type="button" data-set-pen="2.6">中</button>
+                  <button class="seg-btn" type="button" data-set-pen="4.0">粗</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <h2>✦ 猫娘挂宠个性化</h2>
+              <span class="pill pill-primary" id="mascotLevelBadge">Lv.1 星芽 · 0 星光</span>
+            </div>
+            <div class="setting-list">
+              <div class="setting-row">
+                <div>
+                  <div class="setting-title">显示复习挂宠</div>
+                  <div class="muted">停靠右下角，长按拖动，进草稿板自动半隐</div>
+                </div>
+                <button class="btn btn-sm btn-primary" id="setMascotShowBtn" type="button">已开启</button>
+              </div>
+              <div class="setting-row">
+                <div>
+                  <div class="setting-title">挂宠默认大小</div>
+                  <div class="muted">推荐默认 82px，表情清晰又可爱</div>
+                </div>
+                <div class="segmented" id="setMascotSizeSeg">
+                  <button class="seg-btn" type="button" data-set-size="64">64px</button>
+                  <button class="seg-btn" type="button" data-set-size="82">82px</button>
+                  <button class="seg-btn" type="button" data-set-size="96">96px</button>
+                </div>
+              </div>
+              <div class="setting-row">
+                <div>
+                  <div class="setting-title">点击音效（按下/松开）</div>
+                  <div class="muted">仿 dsh 清脆软萌合成音效，纯离线零体积</div>
+                </div>
+                <div class="btn-group">
+                  <button class="btn btn-ghost btn-sm" id="btnTestSound" type="button">🔊 试听</button>
+                  <button class="btn btn-sm btn-primary" id="setMascotSoundBtn" type="button">已开启</button>
+                </div>
+              </div>
+              <div class="setting-row" style="align-items:flex-start;">
+                <div style="flex:1;">
+                  <div class="setting-title">自定义气泡台词</div>
+                  <div class="muted">会加入点击挂宠的循环气泡队列</div>
+                  <div class="custom-quotes-list" id="customQuotesList"></div>
+                  <div class="search-locate-row" style="margin-top:8px;">
+                    <input type="text" id="newQuoteInput" placeholder="输入想看到的鼓励语或公式口诀..." />
+                    <button class="btn btn-primary btn-sm" id="btnAddQuote" type="button">添加</button>
+                  </div>
+                </div>
+              </div>
+              <div class="setting-row">
+                <div>
+                  <div class="setting-title">挂宠图片与位置</div>
+                  <div class="muted">可从手机相册换成其他角色图</div>
+                </div>
+                <div class="btn-group">
+                  <button class="btn btn-ghost btn-sm" id="btnChangeMascotImg" type="button">相册换图</button>
+                  <button class="btn btn-ghost btn-sm" id="btnResetMascotImg" type="button">恢复默认</button>
+                  <button class="btn btn-ghost btn-sm" id="btnResetMascotPos" type="button">重置位置</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h2>✍️ 刷题与考试偏好</h2>
+            <div class="setting-list">
+              <div class="setting-row">
+                <div>
+                  <div class="setting-title">当前科目考试日期</div>
+                  <div class="muted">实时联动首页倒计时</div>
+                </div>
+                <div class="search-locate-row">
+                  <input type="date" id="setExamDate" style="width:auto;" />
+                  <button class="btn btn-primary btn-sm" id="btnSaveExamDate" type="button">保存</button>
+                </div>
+              </div>
+              <div class="setting-row">
+                <div>
+                  <div class="setting-title">默认随机乱序刷题</div>
+                  <div class="muted">每次筛选题目时打乱顺序，防止背位置</div>
+                </div>
+                <button class="btn btn-sm btn-ghost" id="setShuffleBtn" type="button">已关闭</button>
+              </div>
+              <div class="setting-row">
+                <div>
+                  <div class="setting-title">填空题智能比对</div>
+                  <div class="muted">自动忽略空格、大小写和全半角符号差异</div>
+                </div>
+                <button class="btn btn-sm btn-primary" id="setSmartBlankBtn" type="button">已开启</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h2>💾 数据与安全</h2>
+            <div class="setting-list">
+              <div class="setting-row">
+                <div>
+                  <div class="setting-title">导出 / 导入进度备份</div>
+                  <div class="muted">APK 内直接调起安卓系统保存/分享菜单</div>
+                </div>
+                <div class="btn-group">
+                  <button class="btn btn-primary btn-sm" id="setExportBtn" type="button">导出备份</button>
+                  <label class="btn btn-ghost btn-sm" style="display:inline-flex;align-items:center;cursor:pointer;margin:0;">
+                    导入备份
+                    <input type="file" id="setImportBackupInput" accept=".json" hidden />
+                  </label>
+                </div>
+              </div>
+              <div class="setting-row">
+                <div>
+                  <div class="setting-title">重置当前科目刷题进度</div>
+                  <div class="muted">清空做题记录、错题和笔记，保留题库本身</div>
+                </div>
+                <button class="btn btn-danger btn-sm" id="setResetProgressBtn" type="button">重置进度</button>
+              </div>
+            </div>
+          </div>
         </section>
 
         <!-- 7. 导入与备份管理 -->
@@ -310,6 +499,31 @@
       <button class="m-nav-item" data-view="more"><span>✨</span>更多</button>
     </nav>
   </div>
+
+  <!-- 拍题/文本定位弹窗（电脑端输入或手机微调识别文字） -->
+  <div class="modal-backdrop" id="photoLocateModal" hidden>
+    <div class="modal-card">
+      <div class="panel-header" style="margin-bottom:10px;">
+        <h2>📷 拍题 / 文本精准定位</h2>
+        <button class="btn btn-ghost btn-sm" id="btnCloseLocateModal" type="button">关闭</button>
+      </div>
+      <p class="muted" id="locateModalHint">粘贴或输入老师讲题时看到的几个关键词/公式碎片，立即定位到原题并展开解析。</p>
+      <textarea id="locateTextInput" rows="4" placeholder="例如：曲边梯形 面积 y=x^3 x=2 或 水平渐近线 x+5 x-2"></textarea>
+      <div class="btn-group" style="margin-top:12px;justify-content:flex-end;">
+        <button class="btn btn-ghost btn-sm" id="btnNativePhotoAgain" type="button" hidden>重新拍照</button>
+        <button class="btn btn-primary btn-sm" id="btnRunTextLocate" type="button">立即定位原题</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 仿 dsh-whale-widget 右下角蓝紫星光猫娘挂宠（默认 82px + 云朵思考气泡） -->
+  <div class="mascot-widget" id="mascotWidget">
+    <div class="mascot-bubble" id="mascotBubble" hidden></div>
+    <button class="mascot-collapse" id="mascotCollapse" type="button" title="收起挂宠">×</button>
+    <div class="mascot-avatar" id="mascotAvatar" title="点击切换气泡 / 长按拖动位置"></div>
+  </div>
+  <div class="star-fx-layer" id="starFxLayer" aria-hidden="true"></div>
+  <button class="mascot-restore" id="mascotRestore" type="button" hidden title="召唤猫娘挂宠">✦</button>
 
   <div class="toast" id="toast" hidden></div>
   <script type="module" src="/app.js"></script>

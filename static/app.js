@@ -18,6 +18,8 @@ const state = {
   fcIndex: 0,
   fcFlipped: false,
   importFormat: "json",
+  locateResult: null,
+  showLocateCandidates: false,
   mock: {
     questions: [],
     ratings: {},
@@ -422,6 +424,29 @@ function offlineApi(url, opts = {}) {
     return { questions: shuffled.map((q) => ({ ...q, chapter_title: chMap.get(q.chapter_id) || "综合练习" })) };
   }
 
+  const mUpdExam = path.match(/^\/api\/subjects\/(\d+)\/exam-date$/);
+  if (method === "POST" && mUpdExam) {
+    const sid = Number(mUpdExam[1]);
+    const sub = db.subjects.find((s) => s.id === sid);
+    if (!sub) throw new Error("科目不存在");
+    sub.exam_date = String(body.exam_date || "").slice(0, 10);
+    saveOfflineDB(db);
+    return { ok: true, subject_id: sid, exam_date: sub.exam_date, days_left: daysUntil(sub.exam_date) };
+  }
+
+  const mReset = path.match(/^\/api\/subjects\/(\d+)\/reset-progress$/);
+  if (method === "POST" && mReset) {
+    const sid = Number(mReset[1]);
+    db.questions.forEach((q) => {
+      if (q.subject_id === sid) {
+        q.srs = { reps: 0, lapses: 0, ease: 2.5, interval_days: 0, due_at: "", last_rating: "", is_mistake: false, note: "" };
+      }
+    });
+    db.logs = db.logs.filter((l) => l.subject_id !== sid);
+    saveOfflineDB(db);
+    return { ok: true, subject_id: sid };
+  }
+
   if (method === "POST" && path === "/api/subjects") {
     const name = String(body.name || "").trim();
     if (!name) throw new Error("科目名称不能为空");
@@ -489,7 +514,10 @@ function switchView(view) {
   if (view === "practice") loadPractice();
   if (view === "mistakes") loadMistakes();
   if (view === "flashcards") loadFlashcards();
+  if (view === "settings") renderSettingsView();
   if (view === "scratchpad") mainPad?.resize();
+  const mw = $("#mascotWidget");
+  if (mw) mw.classList.toggle("dimmed", view === "scratchpad");
 }
 
 /* ---------------- 总览页 ---------------- */
@@ -648,7 +676,8 @@ async function loadPractice() {
   if (q) params.set("q", q);
 
   const data = await api(`/api/questions?${params.toString()}`);
-  state.practiceQuestions = data.questions || [];
+  const fetched = data.questions || [];
+  state.practiceQuestions = getPrefs().shuffleDefault ? [...fetched].sort(() => Math.random() - 0.5) : fetched;
   if (state.practiceIndex >= state.practiceQuestions.length) state.practiceIndex = 0;
   resetQuestionUIState();
   renderPracticeCard();
@@ -677,6 +706,7 @@ function renderPracticeCard() {
 
   host.innerHTML = `
     <div class="question-card" id="activeQuestionCard">
+      ${renderLocateBannerHtml(q)}
       <div class="q-meta">
         <div class="pill-row">
           <span class="pill pill-primary">${esc(q.chapter_title)}</span>
@@ -715,8 +745,9 @@ function renderPracticeCard() {
                 })
                 .join("")}
             </div>`
-          : `<div style="margin-bottom:14px;">
+          : `<div class="search-locate-row" style="margin-bottom:14px;">
               <input type="text" id="fillBlankInput" placeholder="可在此输入你的答案再对照解析..." />
+              <button class="btn btn-primary btn-sm" id="btnCheckBlank" type="button">比对答案</button>
             </div>`
       }
 
@@ -759,6 +790,38 @@ function renderPracticeCard() {
 
   renderMath($("#activeQuestionCard"));
 
+  const btnToggleCand = $("#btnToggleLocateCand");
+  if (btnToggleCand) {
+    btnToggleCand.onclick = () => {
+      state.showLocateCandidates = !state.showLocateCandidates;
+      renderPracticeCard();
+    };
+  }
+  const btnEditLoc = $("#btnEditLocateText");
+  if (btnEditLoc) {
+    btnEditLoc.onclick = () => openLocateModal(state.locateResult?.query || "");
+  }
+  const btnClearLoc = $("#btnClearLocate");
+  if (btnClearLoc) {
+    btnClearLoc.onclick = () => {
+      state.locateResult = null;
+      state.showLocateCandidates = false;
+      renderPracticeCard();
+    };
+  }
+  $$("[data-cand-qid]").forEach((btn) => {
+    btn.onclick = () => {
+      const targetId = Number(btn.dataset.candQid);
+      const idx = state.practiceQuestions.findIndex((item) => item.id === targetId);
+      if (idx >= 0) {
+        state.practiceIndex = idx;
+        state.showLocateCandidates = false;
+        resetQuestionUIState();
+        renderPracticeCard();
+      }
+    };
+  });
+
   $("#btnOpenPad").onclick = () => {
     $("#padDrawer").hidden = false;
     drawerPad?.resize();
@@ -786,6 +849,11 @@ function renderPracticeCard() {
             body: JSON.stringify({ rating: "again", mode: "practice" }),
           });
           q.srs = res.srs;
+          mascotReact("cheer", "没关系～这道已收进错题本，看一眼下面步骤就会啦 ✨");
+        } else {
+          addMascotStar(1);
+          spawnStarFx();
+          mascotReact("happy", "太强啦！一次答对，星光 +1 🌟");
         }
         renderPracticeCard();
       }
@@ -813,6 +881,36 @@ function renderPracticeCard() {
           body: JSON.stringify({ rating: "again", mode: "practice" }),
         });
         q.srs = res.srs;
+        mascotReact("cheer", "多选题差一点点，看看逐项辨析～下次稳拿！");
+      } else {
+        addMascotStar(2);
+        spawnStarFx();
+        mascotReact("happy", "全选对啦！星光 +2，彻底拿捏 🎉");
+      }
+      renderPracticeCard();
+    };
+  }
+
+  const btnCheckBlank = $("#btnCheckBlank");
+  if (btnCheckBlank) {
+    btnCheckBlank.onclick = async () => {
+      const userVal = $("#fillBlankInput").value;
+      const smart = getPrefs().smartBlank;
+      const norm = (v) => smart ? String(v || "").toLowerCase().replace(/\s+/g, "").replace(/[＋]/g, "+").replace(/[－—]/g, "-").replace(/[＝]/g, "=") : String(v || "").trim();
+      const ok = norm(userVal) === norm(q.answer_md) && norm(userVal) !== "";
+      state.gradedResult = {
+        correct: ok,
+        message: ok ? `✅ 答对了！标准答案：${q.answer_md}` : `❌ 不太一致（你填了「${userVal || "空"}」，标准答案：${q.answer_md}），快看下方步骤～`,
+      };
+      state.showAnswer = true;
+      if (ok) {
+        addMascotStar(1);
+        spawnStarFx();
+        mascotReact("happy", "填空也答对啦！太稳了 🌟");
+      } else {
+        const res = await api(`/api/questions/${q.id}/review`, { method: "POST", body: JSON.stringify({ rating: "again", mode: "practice" }) });
+        q.srs = res.srs;
+        mascotReact("cheer", "没关系～已加入错题本，看一眼步骤吧");
       }
       renderPracticeCard();
     };
@@ -860,6 +958,8 @@ function renderPracticeCard() {
       q.srs = res.srs;
       const label = rating === "again" ? "已加入错题本，10分钟后可重刷" : rating === "hard" ? `已安排 ${res.srs.interval_days} 天后复习` : `掌握 +1，${res.srs.interval_days} 天后复习`;
       showToast(label);
+      if (rating === "good") mascotReact("happy", "棒棒哒！掌握 +1，稳步上分 ✨");
+      else if (rating === "again") mascotReact("cheer", "加油呀，错题本帮你记住啦～");
       if (state.practiceIndex < list.length - 1) {
         state.practiceIndex += 1;
         resetQuestionUIState();
@@ -1178,7 +1278,7 @@ function createScratchpad(canvasEl) {
     canvasEl.setPointerCapture(e.pointerId);
     drawing = true;
     const pt = getPoint(e);
-    currentStroke = { color, eraser, width: eraser ? 20 : 2.6, points: [pt] };
+    currentStroke = { color, eraser, width: eraser ? 20 : (getPrefs().penWidth || 2.6), points: [pt] };
     strokes.push(currentStroke);
   });
 
@@ -1307,18 +1407,28 @@ function bindEvents() {
     else $$("#importFormatTabs .seg-btn").find((b) => b.dataset.fmt === "json")?.click();
   };
 
-  $("#btnExportBackup").onclick = async () => {
+  async function exportBackupAction() {
     const payload = isOfflineMode() ? loadOfflineDB() : await api(`/api/overview`);
-    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" });
+    const text = JSON.stringify(payload, null, 2);
+    const filename = `examflow-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    if (window.ExamFlowNative && typeof window.ExamFlowNative.shareBackupJson === "function") {
+      window.ExamFlowNative.shareBackupJson(filename, text);
+      showToast("已调起系统保存 / 分享菜单");
+      return;
+    }
+    const blob = new Blob([text], { type: "application/json;charset=utf-8" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = `examflow-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = filename;
     a.click();
     URL.revokeObjectURL(a.href);
     showToast("备份文件已导出");
-  };
+  }
+  $("#btnExportBackup").onclick = exportBackupAction;
+  const setExport = $("#setExportBtn");
+  if (setExport) setExport.onclick = exportBackupAction;
 
-  $("#importBackupInput").onchange = async (e) => {
+  async function importBackupFromInput(e) {
     const file = e.target.files?.[0];
     if (!file) return;
     try {
@@ -1334,7 +1444,11 @@ function bindEvents() {
     } catch {
       showToast("备份文件解析失败");
     }
-  };
+    e.target.value = "";
+  }
+  $("#importBackupInput").onchange = importBackupFromInput;
+  const setImport = $("#setImportBackupInput");
+  if (setImport) setImport.onchange = importBackupFromInput;
 
   $("#createSubjectForm").onsubmit = async (e) => {
     e.preventDefault();
@@ -1374,13 +1488,611 @@ function bindEvents() {
 }
 
 async function init() {
-  applyTheme(localStorage.getItem("examflow_theme") || "starry");
+  applyAllPrefs();
   if (!isOfflineMode() && "serviceWorker" in navigator) {
     navigator.serviceWorker.register("/sw.js").catch(() => {});
   }
   bindEvents();
+  bindSettingsEvents();
+  bindLocateEvents();
+  initMascot();
   await loadOverview();
   await loadChapters();
+  renderSettingsView();
+}
+
+/* ---------------- ⚙️ 统一偏好设置（本地持久化） ---------------- */
+const PREFS_KEY = "examflow_settings_v1";
+const DEFAULT_PREFS = {
+  fontScale: "normal",
+  padPaper: "paper-grid",
+  penWidth: 2.6,
+  mascotSize: 82,
+  mascotSound: true,
+  mascotStars: 0,
+  customQuotes: ["考前稳住心态，基础题全拿就赢一半！"],
+  shuffleDefault: false,
+  smartBlank: true,
+};
+
+function getPrefs() {
+  try {
+    return { ...DEFAULT_PREFS, ...JSON.parse(localStorage.getItem(PREFS_KEY) || "{}") };
+  } catch {
+    return { ...DEFAULT_PREFS };
+  }
+}
+
+function savePrefs(patch) {
+  const next = { ...getPrefs(), ...patch };
+  localStorage.setItem(PREFS_KEY, JSON.stringify(next));
+  applyAllPrefs();
+  return next;
+}
+
+function applyAllPrefs() {
+  const p = getPrefs();
+  applyTheme(localStorage.getItem("examflow_theme") || "starry");
+  const sizeMap = { compact: "15px", normal: "17px", large: "20px" };
+  document.documentElement.style.setProperty("--stem-size", sizeMap[p.fontScale] || "17px");
+  document.documentElement.style.setProperty("--mascot-size", `${Number(p.mascotSize) || 82}px`);
+  const stage = $("#mainCanvasStage");
+  if (stage) {
+    stage.classList.remove("paper-grid", "paper-lined");
+    if (p.padPaper) stage.classList.add(p.padPaper);
+  }
+}
+
+function getMascotLevel(stars) {
+  const tiers = [
+    [0, "Lv.1 星芽"], [10, "Lv.2 微光"], [25, "Lv.3 流星"], [50, "Lv.4 星环"], [90, "Lv.5 银河学霸"],
+  ];
+  let cur = tiers[0][1];
+  for (const [min, name] of tiers) if (stars >= min) cur = name;
+  return cur;
+}
+
+function addMascotStar(n = 1) {
+  const p = getPrefs();
+  savePrefs({ mascotStars: (p.mascotStars || 0) + n });
+  const badge = $("#mascotLevelBadge");
+  if (badge) {
+    const s = getPrefs().mascotStars;
+    badge.textContent = `${getMascotLevel(s)} · ${s} 星光`;
+  }
+}
+
+function renderSettingsView() {
+  const p = getPrefs();
+  const theme = document.documentElement.getAttribute("data-theme") || "starry";
+  $$("[data-set-theme]").forEach((b) => b.classList.toggle("active", b.dataset.setTheme === theme));
+  $$("[data-set-font]").forEach((b) => b.classList.toggle("active", b.dataset.setFont === p.fontScale));
+  $$("[data-set-pen]").forEach((b) => b.classList.toggle("active", Number(b.dataset.setPen) === Number(p.penWidth)));
+  $$("[data-set-size]").forEach((b) => b.classList.toggle("active", Number(b.dataset.setSize) === Number(p.mascotSize)));
+  const pp = $("#setPadPaper");
+  if (pp) pp.value = p.padPaper;
+  const widget = $("#mascotWidget");
+  const showBtn = $("#setMascotShowBtn");
+  if (showBtn && widget) {
+    const shown = !widget.hidden;
+    showBtn.textContent = shown ? "已开启" : "已隐藏";
+    showBtn.className = `btn btn-sm ${shown ? "btn-primary" : "btn-ghost"}`;
+  }
+  const sndBtn = $("#setMascotSoundBtn");
+  if (sndBtn) {
+    sndBtn.textContent = p.mascotSound ? "已开启" : "已静音";
+    sndBtn.className = `btn btn-sm ${p.mascotSound ? "btn-primary" : "btn-ghost"}`;
+  }
+  const shufBtn = $("#setShuffleBtn");
+  if (shufBtn) {
+    shufBtn.textContent = p.shuffleDefault ? "已开启" : "已关闭";
+    shufBtn.className = `btn btn-sm ${p.shuffleDefault ? "btn-primary" : "btn-ghost"}`;
+  }
+  const sbBtn = $("#setSmartBlankBtn");
+  if (sbBtn) {
+    sbBtn.textContent = p.smartBlank ? "已开启" : "已关闭";
+    sbBtn.className = `btn btn-sm ${p.smartBlank ? "btn-primary" : "btn-ghost"}`;
+  }
+  const badge = $("#mascotLevelBadge");
+  if (badge) badge.textContent = `${getMascotLevel(p.mascotStars || 0)} · ${p.mascotStars || 0} 星光`;
+  const active = state.overview?.subjects?.find((s) => s.id === state.subjectId) || state.overview?.subjects?.[0];
+  const dateInput = $("#setExamDate");
+  if (dateInput && active) dateInput.value = active.exam_date || "";
+
+  const qList = $("#customQuotesList");
+  if (qList) {
+    qList.innerHTML = (p.customQuotes || [])
+      .map((qt, i) => `<span class="quote-chip">${esc(qt)} <button type="button" data-del-quote="${i}">×</button></span>`)
+      .join("");
+    $$("[data-del-quote]").forEach((btn) => {
+      btn.onclick = () => {
+        const arr = [...(getPrefs().customQuotes || [])];
+        arr.splice(Number(btn.dataset.delQuote), 1);
+        savePrefs({ customQuotes: arr });
+        renderSettingsView();
+      };
+    });
+  }
+}
+
+function bindSettingsEvents() {
+  $$("[data-set-theme]").forEach((b) => {
+    b.onclick = () => { applyTheme(b.dataset.setTheme); renderSettingsView(); };
+  });
+  $$("[data-set-font]").forEach((b) => {
+    b.onclick = () => { savePrefs({ fontScale: b.dataset.setFont }); renderSettingsView(); showToast("字号已更新"); };
+  });
+  $$("[data-set-pen]").forEach((b) => {
+    b.onclick = () => { savePrefs({ penWidth: Number(b.dataset.setPen) }); renderSettingsView(); showToast("默认画笔粗细已更新"); };
+  });
+  $$("[data-set-size]").forEach((b) => {
+    b.onclick = () => { savePrefs({ mascotSize: Number(b.dataset.setSize) }); renderSettingsView(); showToast(`挂宠尺寸已设为 ${b.dataset.setSize}px`); };
+  });
+  const pp = $("#setPadPaper");
+  if (pp) pp.onchange = () => { savePrefs({ padPaper: pp.value }); showToast("默认草稿纸已更新"); };
+  $("#setMascotShowBtn").onclick = () => {
+    const widget = $("#mascotWidget");
+    if (widget.hidden) $("#mascotRestore").click();
+    else $("#mascotCollapse").click();
+    renderSettingsView();
+  };
+  $("#setMascotSoundBtn").onclick = () => {
+    const p = getPrefs();
+    savePrefs({ mascotSound: !p.mascotSound });
+    renderSettingsView();
+  };
+  $("#btnTestSound").onclick = () => {
+    playMascotTone("down", true);
+    setTimeout(() => playMascotTone("up", true), 90);
+  };
+  $("#btnAddQuote").onclick = () => {
+    const v = $("#newQuoteInput").value.trim();
+    if (!v) return;
+    const arr = [...(getPrefs().customQuotes || []), v];
+    savePrefs({ customQuotes: arr });
+    $("#newQuoteInput").value = "";
+    renderSettingsView();
+    showToast("已添加到挂宠气泡队列");
+  };
+  $("#btnChangeMascotImg").onclick = () => $("#mascotCustomFile").click();
+  $("#btnResetMascotImg").onclick = () => {
+    localStorage.removeItem(MASCOT_IMG_KEY);
+    renderMascotAvatar("idle");
+    showToast("已恢复默认蓝紫星光猫娘");
+  };
+  $("#btnResetMascotPos").onclick = () => {
+    const cur = JSON.parse(localStorage.getItem(MASCOT_PREF_KEY) || "{}");
+    delete cur.left; delete cur.top; cur.hidden = false;
+    localStorage.setItem(MASCOT_PREF_KEY, JSON.stringify(cur));
+    const widget = $("#mascotWidget");
+    widget.hidden = false;
+    widget.style.left = ""; widget.style.top = ""; widget.style.right = ""; widget.style.bottom = "";
+    widget.classList.remove("flipped-x");
+    $("#mascotRestore").hidden = true;
+    renderSettingsView();
+    showToast("已恢复右下角默认位置");
+  };
+  $("#btnSaveExamDate").onclick = async () => {
+    const val = $("#setExamDate").value;
+    if (!state.subjectId) return;
+    await api(`/api/subjects/${state.subjectId}/exam-date`, { method: "POST", body: JSON.stringify({ exam_date: val }) });
+    showToast("考试日期已更新，倒计时已刷新");
+    await loadOverview();
+  };
+  $("#setShuffleBtn").onclick = () => { savePrefs({ shuffleDefault: !getPrefs().shuffleDefault }); renderSettingsView(); };
+  $("#setSmartBlankBtn").onclick = () => { savePrefs({ smartBlank: !getPrefs().smartBlank }); renderSettingsView(); };
+  $("#setResetProgressBtn").onclick = async () => {
+    if (!state.subjectId) return;
+    if (!window.confirm("确定要重置当前科目的刷题进度、错题和笔记吗？（题库本身不会删除）")) return;
+    await api(`/api/subjects/${state.subjectId}/reset-progress`, { method: "POST" });
+    showToast("当前科目刷题进度已重置");
+    await loadOverview();
+    if (state.view === "practice") await loadPractice();
+  };
+}
+
+/* ---------------- 📷 拍题精准定位 & 智能数学题干匹配引擎 ---------------- */
+function normalizeMathText(raw) {
+  let s = String(raw || "").toLowerCase();
+  // 去掉 LaTeX 分隔符与常见控制命令
+  s = s.replace(/\$\$?/g, " ");
+  s = s.replace(/\\(left|right|displaystyle|limits|cdot|times|quad|qquad|,|;|:)/g, " ");
+  s = s.replace(/\\(frac|sqrt|lim|int|sum|begin|end|text|cases)/g, " $1 ");
+  s = s.replace(/\\(sin|cos|tan|sec|csc|cot|ln|log|arcsin|arctan|infty|pi|to|ge|le|ne)/g, " $1 ");
+  // 全角与常见符号统一
+  s = s.replace(/[，。！？：；（）【】《》、]/g, " ")
+    .replace(/[−–—]/g, "-")
+    .replace(/√/g, "sqrt")
+    .replace(/∫/g, "int")
+    .replace(/∞/g, "infty")
+    .replace(/→/g, "to")
+    .replace(/[{}^_\\]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  return s;
+}
+
+function extractCjkBigrams(text) {
+  const onlyCjk = (text.match(/[\u4e00-\u9fff]+/g) || []).join("");
+  const set = new Set();
+  for (let i = 0; i < onlyCjk.length - 1; i++) {
+    set.add(onlyCjk.slice(i, i + 2));
+  }
+  if (onlyCjk.length === 1) set.add(onlyCjk);
+  return set;
+}
+
+function extractMathTokens(text) {
+  const norm = normalizeMathText(text);
+  const tokens = norm.match(/[a-z]{2,}|\d+/g) || [];
+  return new Set(tokens.filter((t) => !["frac", "left", "right", "text", "cases", "begin", "end"].includes(t)));
+}
+
+function setOverlap(a, b) {
+  if (!a.size || !b.size) return 0;
+  let hit = 0;
+  for (const x of a) if (b.has(x)) hit += 1;
+  return hit / Math.min(a.size, b.size);
+}
+
+function scoreQuestionMatch(queryText, question) {
+  const qNorm = normalizeMathText(queryText);
+  if (!qNorm) return 0;
+  const stemNorm = normalizeMathText(question.stem_md || "");
+  const optNorm = normalizeMathText((question.options || []).join(" "));
+
+  const qBi = extractCjkBigrams(qNorm);
+  const sBi = extractCjkBigrams(stemNorm);
+  const cjkScore = qBi.size ? setOverlap(qBi, sBi) : 0;
+
+  const qTok = extractMathTokens(qNorm);
+  const sTok = extractMathTokens(stemNorm);
+  const tokScore = qTok.size ? setOverlap(qTok, sTok) : 0;
+
+  // 片段包含度（容忍只拍到半句）
+  const parts = qNorm.split(/\s+/).filter((p) => p.length >= 2);
+  let subHit = 0;
+  for (const p of parts) {
+    if (stemNorm.includes(p)) subHit += 1;
+  }
+  const subScore = parts.length ? subHit / parts.length : 0;
+
+  // 选项辅助加分
+  const oTok = extractMathTokens(optNorm);
+  const optBonus = qTok.size && oTok.size ? Math.min(0.12, setOverlap(qTok, oTok) * 0.12) : 0;
+
+  // 动态权重：若查询几乎全是中文或几乎全是公式，自适应分配权重
+  let base = 0;
+  if (qBi.size && qTok.size) base = cjkScore * 0.45 + tokScore * 0.30 + subScore * 0.25;
+  else if (qBi.size) base = cjkScore * 0.65 + subScore * 0.35;
+  else base = tokScore * 0.60 + subScore * 0.40;
+
+  return Math.round(Math.min(100, (base + optBonus) * 100));
+}
+
+function findTopMatches(queryText, questions, topK = 5) {
+  return questions
+    .map((q) => ({ question: q, score: scoreQuestionMatch(queryText, q) }))
+    .filter((item) => item.score > 0)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, topK);
+}
+
+function renderLocateBannerHtml(activeQ) {
+  if (!state.locateResult || !state.locateResult.candidates.length) return "";
+  const activeCand = state.locateResult.candidates.find((c) => c.question.id === activeQ.id) || state.locateResult.candidates[0];
+  const moreCount = Math.max(0, state.locateResult.candidates.length - 1);
+  return `
+    <div class="locate-banner">
+      <div class="locate-banner-top">
+        <span>🎯 已精准定位（匹配度 ${activeCand.score}%）</span>
+        <div class="locate-actions">
+          ${moreCount > 0 ? `<button class="btn btn-ghost btn-sm" id="btnToggleLocateCand" type="button">${state.showLocateCandidates ? "收起候选" : `不是这题？查看其他候选 (${moreCount})`}</button>` : ""}
+          <button class="btn btn-ghost btn-sm" id="btnEditLocateText" type="button">改字/重拍</button>
+          <button class="btn btn-ghost btn-sm" id="btnClearLocate" type="button">✕</button>
+        </div>
+      </div>
+      ${
+        state.showLocateCandidates
+          ? `<div class="locate-candidates">
+              ${state.locateResult.candidates
+                .map(
+                  (c, idx) => `
+                  <button class="locate-cand-item ${c.question.id === activeQ.id ? "active" : ""}" data-cand-qid="${c.question.id}" type="button">
+                    <span>#${idx + 1} [${esc(c.question.q_type)}] ${esc(String(c.question.stem_md).replace(/\$+/g, "").slice(0, 36))}…</span>
+                    <strong>${c.score}%</strong>
+                  </button>
+                `
+                )
+                .join("")}
+            </div>`
+          : ""
+      }
+    </div>
+  `;
+}
+
+function openLocateModal(prefill = "") {
+  const modal = $("#photoLocateModal");
+  $("#locateTextInput").value = prefill;
+  $("#btnNativePhotoAgain").hidden = !(window.ExamFlowOCR && typeof window.ExamFlowOCR.openPhotoSearch === "function");
+  modal.hidden = false;
+}
+
+function triggerPhotoLocate() {
+  if (window.ExamFlowOCR && typeof window.ExamFlowOCR.openPhotoSearch === "function") {
+    window.ExamFlowOCR.openPhotoSearch();
+  } else {
+    openLocateModal("");
+  }
+}
+
+async function runLocateByText(queryText) {
+  const text = String(queryText || "").trim();
+  if (!text) {
+    showToast("请输入或识别题目关键词");
+    return;
+  }
+  const sid = state.subjectId || state.overview?.active_subject_id;
+  const data = await api(`/api/questions${sid ? `?subject_id=${sid}` : ""}`);
+  const allQs = data.questions || [];
+  const candidates = findTopMatches(text, allQs, 5);
+  if (!candidates.length) {
+    showToast("未匹配到相似题目，试试删掉多余符号或换几个关键词");
+    openLocateModal(text);
+    return;
+  }
+  // 切到刷题页并直接跳进匹配度第 1 的题目
+  $("#photoLocateModal").hidden = true;
+  state.practiceQuestions = allQs;
+  const topQ = candidates[0].question;
+  state.practiceIndex = Math.max(0, allQs.findIndex((q) => q.id === topQ.id));
+  state.locateResult = { query: text, candidates };
+  state.showLocateCandidates = false;
+  resetQuestionUIState();
+  state.showAnswer = true;
+  state.view = "practice";
+  $$(".view").forEach((v) => v.classList.toggle("active", v.id === "view-practice"));
+  $$(".nav-item").forEach((b) => b.classList.toggle("active", b.dataset.view === "practice"));
+  $$(".m-nav-item").forEach((b) => b.classList.toggle("active", b.dataset.view === "practice"));
+  renderPracticeCard();
+  mascotReact("happy", `找到啦！匹配度 ${candidates[0].score}%，直接看解析～`);
+}
+
+window.__onPhotoSearchStatus = (msg) => {
+  showToast(msg || "正在识别中...");
+};
+
+window.__onPhotoSearchResult = (payload) => {
+  if (!payload || payload.error) {
+    showToast(payload?.error || "识别失败，请重试");
+    openLocateModal("");
+    return;
+  }
+  runLocateByText(payload.text || "");
+};
+
+function bindLocateEvents() {
+  const btn = $("#btnPhotoLocate");
+  if (btn) btn.onclick = triggerPhotoLocate;
+  const hubBtn = $("#hubPhotoLocateCard");
+  if (hubBtn) hubBtn.onclick = triggerPhotoLocate;
+  $("#btnCloseLocateModal").onclick = () => { $("#photoLocateModal").hidden = true; };
+  $("#btnNativePhotoAgain").onclick = () => {
+    $("#photoLocateModal").hidden = true;
+    window.ExamFlowOCR?.openPhotoSearch();
+  };
+  $("#btnRunTextLocate").onclick = () => runLocateByText($("#locateTextInput").value);
+}
+
+/* ---------------- ✦ 蓝紫星光猫娘挂宠（使用用户 GPT 原图 + dsh 手感） ---------------- */
+const MASCOT_PREF_KEY = "examflow_mascot_pref_v1";
+const MASCOT_IMG_KEY = "examflow_mascot_custom_img";
+let mascotBubbleIdx = 0;
+let mascotBubbleTimer = null;
+let mascotBubbleTarget = null;
+let audioCtx = null;
+
+function playMascotTone(kind = "down", force = false) {
+  if (!force && !getPrefs().mascotSound) return;
+  try {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    if (!audioCtx) audioCtx = new Ctx();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = "sine";
+    const now = audioCtx.currentTime;
+    if (kind === "down") {
+      osc.frequency.setValueAtTime(520, now);
+      osc.frequency.exponentialRampToValueAtTime(680, now + 0.06);
+    } else {
+      osc.frequency.setValueAtTime(660, now);
+      osc.frequency.exponentialRampToValueAtTime(920, now + 0.08);
+    }
+    gain.gain.setValueAtTime(0.08, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(now);
+    osc.stop(now + 0.12);
+  } catch {
+    // 静音降级
+  }
+}
+
+function spawnStarFx() {
+  const layer = $("#starFxLayer");
+  if (!layer) return;
+  const widget = $("#mascotWidget");
+  const rect = widget ? widget.getBoundingClientRect() : { left: window.innerWidth - 70, top: window.innerHeight - 130, width: 60, height: 60 };
+  const cx = rect.left + rect.width / 2;
+  const cy = rect.top + rect.height / 3;
+  const symbols = ["✦", "★", "✨", "✧"];
+  for (let i = 0; i < 8; i++) {
+    const el = document.createElement("span");
+    el.className = "star-particle";
+    el.textContent = symbols[i % symbols.length];
+    el.style.left = `${cx}px`;
+    el.style.top = `${cy}px`;
+    const angle = (Math.PI * 2 * i) / 8 + (Math.random() - 0.5) * 0.4;
+    const dist = 36 + Math.random() * 44;
+    el.style.setProperty("--tx", `${Math.cos(angle) * dist}px`);
+    el.style.setProperty("--ty", `${Math.sin(angle) * dist - 22}px`);
+    el.style.color = i % 2 === 0 ? "#fde047" : "#38bdf8";
+    layer.appendChild(el);
+    setTimeout(() => el.remove(), 950);
+  }
+}
+
+function getDefaultMascotSrc() {
+  return window.__EXAMFLOW_MASCOT_SRC__ || (location.protocol === "file:" ? "./mascot.png" : "/mascot.png");
+}
+
+function renderMascotAvatar() {
+  const host = $("#mascotAvatar");
+  if (!host) return;
+  const src = localStorage.getItem(MASCOT_IMG_KEY) || getDefaultMascotSrc();
+  host.innerHTML = `<img src="${src}" alt="Gemini猫娘挂宠" />`;
+}
+
+function showMascotBubble(text, ms = 3800, targetView = null) {
+  const b = $("#mascotBubble");
+  if (!b) return;
+  mascotBubbleTarget = targetView;
+  b.textContent = text;
+  b.hidden = false;
+  clearTimeout(mascotBubbleTimer);
+  mascotBubbleTimer = setTimeout(() => { b.hidden = true; mascotBubbleTarget = null; }, ms);
+}
+
+function mascotReact(mood, text) {
+  renderMascotAvatar();
+  showMascotBubble(text, 3400, null);
+  if (mood === "happy") playMascotTone("up");
+}
+
+function nextMascotStatusBubble() {
+  const active = state.overview?.subjects?.find((s) => s.id === state.subjectId) || state.overview?.subjects?.[0];
+  const custom = (getPrefs().customQuotes || []).map((t) => ({ text: t, target: null }));
+  const queue = [
+    { text: active?.days_left != null ? `距 ${active.name} 考试还有 ${active.days_left} 天，稳稳推进～` : "去设置页设定考试日期就能看倒计时哦！", target: "dashboard" },
+    { text: `今天已刷 ${state.overview?.reviewed_today || 0} 题 · 掌握度 ${active?.mastery_pct || 0}% ✨`, target: "practice" },
+    { text: active?.mistake_questions ? `还有 ${active.mistake_questions} 道活跃错题（点气泡直达）` : "错题本清空啦，太厉害了！", target: "mistakes" },
+    { text: "高频公式：对称区间 [-a,a] 先看奇偶性（点气泡翻卡）", target: "flashcards" },
+    { text: `${getMascotLevel(getPrefs().mascotStars || 0)} · 已积攒 ${getPrefs().mascotStars || 0} 颗星光 🌟`, target: "settings" },
+    ...custom,
+  ];
+  const item = queue[mascotBubbleIdx % queue.length];
+  mascotBubbleIdx += 1;
+  showMascotBubble(item.text, 4000, item.target);
+}
+
+function initMascot() {
+  const widget = $("#mascotWidget");
+  const restore = $("#mascotRestore");
+  const bubble = $("#mascotBubble");
+  if (!widget || !restore) return;
+
+  const pref = JSON.parse(localStorage.getItem(MASCOT_PREF_KEY) || "{}");
+  if (pref.hidden) {
+    widget.hidden = true;
+    restore.hidden = false;
+  }
+  if (typeof pref.left === "number" && typeof pref.top === "number") {
+    widget.style.left = `${pref.left}px`;
+    widget.style.top = `${pref.top}px`;
+    widget.style.right = "auto";
+    widget.style.bottom = "auto";
+    if (pref.left < window.innerWidth / 2 - 40) widget.classList.add("flipped-x");
+  }
+
+  renderMascotAvatar();
+
+  if (bubble) {
+    bubble.onclick = () => {
+      if (mascotBubbleTarget) {
+        switchView(mascotBubbleTarget);
+        bubble.hidden = true;
+      }
+    };
+  }
+
+  let startX = 0, startY = 0, originX = 0, originY = 0, moved = false, dragging = false;
+  const avatar = $("#mascotAvatar");
+  avatar.addEventListener("pointerdown", (e) => {
+    dragging = true;
+    moved = false;
+    startX = e.clientX;
+    startY = e.clientY;
+    const rect = widget.getBoundingClientRect();
+    originX = rect.left;
+    originY = rect.top;
+    avatar.classList.add("pressed");
+    playMascotTone("down");
+    avatar.setPointerCapture(e.pointerId);
+  });
+  avatar.addEventListener("pointermove", (e) => {
+    if (!dragging) return;
+    const dx = e.clientX - startX;
+    const dy = e.clientY - startY;
+    if (Math.abs(dx) + Math.abs(dy) > 6) moved = true;
+    if (!moved) return;
+    const maxX = window.innerWidth - 78;
+    const maxY = window.innerHeight - 92;
+    const left = Math.max(6, Math.min(maxX, originX + dx));
+    const top = Math.max(6, Math.min(maxY, originY + dy));
+    widget.style.left = `${left}px`;
+    widget.style.top = `${top}px`;
+    widget.style.right = "auto";
+    widget.style.bottom = "auto";
+    widget.classList.toggle("flipped-x", left < window.innerWidth / 2 - 40);
+  });
+  avatar.addEventListener("pointerup", () => {
+    if (!dragging) return;
+    dragging = false;
+    avatar.classList.remove("pressed");
+    playMascotTone("up");
+    if (moved) {
+      const rect = widget.getBoundingClientRect();
+      const cur = JSON.parse(localStorage.getItem(MASCOT_PREF_KEY) || "{}");
+      localStorage.setItem(MASCOT_PREF_KEY, JSON.stringify({ ...cur, left: Math.round(rect.left), top: Math.round(rect.top) }));
+    } else {
+      nextMascotStatusBubble();
+    }
+  });
+  avatar.addEventListener("pointercancel", () => {
+    dragging = false;
+    avatar.classList.remove("pressed");
+  });
+
+  $("#mascotCollapse").onclick = () => {
+    widget.hidden = true;
+    restore.hidden = false;
+    const cur = JSON.parse(localStorage.getItem(MASCOT_PREF_KEY) || "{}");
+    localStorage.setItem(MASCOT_PREF_KEY, JSON.stringify({ ...cur, hidden: true }));
+  };
+
+  restore.onclick = () => {
+    widget.hidden = false;
+    restore.hidden = true;
+    const cur = JSON.parse(localStorage.getItem(MASCOT_PREF_KEY) || "{}");
+    localStorage.setItem(MASCOT_PREF_KEY, JSON.stringify({ ...cur, hidden: false }));
+    mascotReact("happy", "我回来陪你复习啦 ✨");
+  };
+
+  $("#mascotCustomFile").onchange = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      localStorage.setItem(MASCOT_IMG_KEY, String(reader.result));
+      renderMascotAvatar();
+      showMascotBubble("新造型换好啦 ✨", 2600);
+    };
+    reader.readAsDataURL(file);
+    e.target.value = "";
+  };
 }
 
 init();

@@ -23,11 +23,25 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Bundle offline KaTeX math renderer into Android assets
+        run: |
+          mkdir -p android-apk/app/src/main/assets/katex/fonts
+          curl -fsSL https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css -o android-apk/app/src/main/assets/katex/katex.min.css
+          curl -fsSL https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js -o android-apk/app/src/main/assets/katex/katex.min.js
+          curl -fsSL https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js -o android-apk/app/src/main/assets/katex/auto-render.min.js
+          for font in $(grep -oE 'fonts/KaTeX_[^")]+\.woff2' android-apk/app/src/main/assets/katex/katex.min.css | sort -u); do
+            curl -fsSL "https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/${font}" -o "android-apk/app/src/main/assets/katex/${font}" || true
+          done
+
       - name: Build latest offline HTML bundle and sync Android assets
         run: |
           python build_offline_bundle.py
           mkdir -p android-apk/app/src/main/assets
           cp "dist/ExamFlow-手机离线版.html" android-apk/app/src/main/assets/index.html
+          cp "static/mascot.png" android-apk/app/src/main/assets/mascot.png
+          sed -i 's|https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css|./katex/katex.min.css|g' android-apk/app/src/main/assets/index.html
+          sed -i 's|https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js|./katex/katex.min.js|g' android-apk/app/src/main/assets/index.html
+          sed -i 's|https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js|./katex/auto-render.min.js|g' android-apk/app/src/main/assets/index.html
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4

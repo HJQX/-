@@ -37,6 +37,8 @@
   --shadow: 0 10px 26px rgba(40, 48, 66, 0.06);
   --backdrop: blur(12px);
   --radius: 20px;
+  --stem-size: 17px;
+  --mascot-size: 82px;
 }
 
 [data-theme="starry"],
@@ -675,7 +677,7 @@ textarea:focus {
 .pill-ok { background: var(--ok-soft); color: var(--ok); border-color: transparent; }
 
 .q-stem {
-  font-size: 17px;
+  font-size: var(--stem-size);
   line-height: 1.75;
   margin-bottom: 16px;
   word-break: break-word;
@@ -1113,4 +1115,322 @@ textarea:focus {
 @media (max-width: 520px) {
   .toolbar { grid-template-columns: 1fr; }
   .hub-grid { grid-template-columns: 1fr 1fr; }
+}
+
+/* ============ 拍题精准定位 ============ */
+.search-locate-row {
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+}
+
+.search-locate-row input {
+  flex: 1;
+  min-width: 0;
+}
+
+.locate-btn {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.locate-banner {
+  background: var(--primary-soft);
+  border: 1px solid var(--glass-border);
+  border-radius: 14px;
+  padding: 10px 14px;
+  margin-bottom: 14px;
+}
+
+.locate-banner-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--primary);
+}
+
+.locate-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.locate-candidates {
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.locate-cand-item {
+  width: 100%;
+  text-align: left;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--glass-border);
+  border-radius: 10px;
+  padding: 8px 10px;
+  font-size: 12px;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: inherit;
+}
+
+.locate-cand-item.active {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 2px var(--primary-soft);
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(10, 12, 24, 0.55);
+  backdrop-filter: blur(6px);
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  z-index: 160;
+}
+
+.modal-backdrop[hidden] {
+  display: none;
+}
+
+.modal-card {
+  width: 100%;
+  max-width: 480px;
+  background: var(--surface);
+  backdrop-filter: var(--backdrop);
+  border: 1px solid var(--glass-border);
+  border-radius: 22px;
+  padding: 20px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+}
+
+/* ============ 右下角复习挂宠（Gemini 二创 Q 版 dsh-whale-widget 风） ============ */
+.mascot-widget {
+  position: fixed;
+  right: 16px;
+  bottom: 22px;
+  z-index: 95;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  user-select: none;
+  touch-action: none;
+  transition: opacity 0.22s ease;
+}
+
+.mascot-widget.dimmed {
+  opacity: 0.25;
+  pointer-events: none;
+}
+
+.mascot-widget[hidden] {
+  display: none;
+}
+
+.mascot-bubble {
+  max-width: 220px;
+  background: var(--surface);
+  backdrop-filter: var(--backdrop);
+  -webkit-backdrop-filter: var(--backdrop);
+  color: var(--text);
+  border: 1px solid var(--glass-border);
+  border-radius: 16px 16px 4px 16px;
+  padding: 9px 12px;
+  font-size: 12px;
+  line-height: 1.45;
+  font-weight: 600;
+  box-shadow: var(--shadow);
+  margin-bottom: 6px;
+  animation: fadeUp 0.18s ease;
+  word-break: break-word;
+}
+
+.mascot-bubble[hidden] {
+  display: none;
+}
+
+.mascot-avatar {
+  width: var(--mascot-size);
+  height: var(--mascot-size);
+  border-radius: 0;
+  cursor: pointer;
+  filter: drop-shadow(0 8px 18px rgba(79, 70, 229, 0.36));
+  animation: mascotFloat 3.6s ease-in-out infinite;
+  overflow: visible;
+  display: grid;
+  place-items: center;
+  transform-origin: center bottom;
+  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.mascot-avatar.pressed {
+  animation: none;
+  transform: scale(1.10, 0.88);
+}
+
+.mascot-widget.flipped-x .mascot-avatar img {
+  transform: scaleX(-1);
+}
+
+.mascot-widget.flipped-x {
+  align-items: flex-start;
+}
+
+.mascot-widget.flipped-x .mascot-bubble {
+  border-radius: 18px 18px 18px 4px;
+}
+
+.mascot-bubble {
+  cursor: pointer;
+}
+
+.mascot-avatar img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+/* 设置页样式 */
+.setting-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.setting-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--glass-border);
+}
+
+.setting-row:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.setting-title {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.setting-select {
+  width: auto;
+  min-width: 120px;
+}
+
+.custom-quotes-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.quote-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  background: var(--surface-2);
+  border: 1px solid var(--glass-border);
+}
+
+.quote-chip button {
+  border: none;
+  background: transparent;
+  color: var(--danger);
+  cursor: pointer;
+  padding: 0;
+  font-weight: 800;
+}
+
+/* 答对小星星飘散特效 */
+.star-fx-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 180;
+  overflow: hidden;
+}
+
+.star-particle {
+  position: absolute;
+  font-size: 18px;
+  animation: starBurst 0.9s ease-out forwards;
+}
+
+@keyframes starBurst {
+  0% { opacity: 1; transform: translate(0, 0) scale(0.7) rotate(0deg); }
+  100% { opacity: 0; transform: translate(var(--tx), var(--ty)) scale(1.25) rotate(120deg); }
+}
+
+.mascot-collapse {
+  position: absolute;
+  top: -6px;
+  right: -4px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 1px solid var(--glass-border);
+  background: var(--surface);
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  z-index: 2;
+  padding: 0;
+}
+
+.mascot-restore {
+  position: fixed;
+  right: 10px;
+  bottom: 24px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid var(--glass-border);
+  background: var(--hero-bg);
+  color: #fff;
+  font-size: 18px;
+  box-shadow: var(--shadow);
+  cursor: pointer;
+  z-index: 95;
+}
+
+@keyframes mascotFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+
+@media (max-width: 900px) {
+  .mascot-widget {
+    right: 10px;
+    bottom: 84px;
+  }
+  .mascot-restore {
+    right: 8px;
+    bottom: 88px;
+  }
+  .mascot-avatar {
+    width: var(--mascot-size);
+    height: var(--mascot-size);
+  }
 }
