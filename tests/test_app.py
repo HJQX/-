@@ -122,6 +122,15 @@ class TestExamFlow(unittest.TestCase):
                 server.shutdown()
                 server.server_close()
 
+    def test_v13_assets_and_katex_sync_loading(self) -> None:
+        html = (BASE_DIR / "static" / "index.html").read_text(encoding="utf-8")
+        self.assertIn('data-theme="macaron"', html)
+        self.assertNotIn('defer src="https://cdn.jsdelivr.net/npm/katex', html)
+        self.assertNotIn("<select ", html)
+        self.assertTrue((BASE_DIR / "static" / "mascot.png").is_file())
+        self.assertTrue((BASE_DIR / "static" / "assets" / "audio" / "D1.mp3").is_file())
+        self.assertTrue((BASE_DIR / "static" / "assets" / "audio" / "D2.mp3").is_file())
+
 
 if __name__ == "__main__":
     unittest.main()
