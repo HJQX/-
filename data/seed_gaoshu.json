@@ -7,421 +7,581 @@
     "description": "来源于《高等数学》总复习题(26）.doc（共 81 道真题：判断 20 / 单选 30 / 填空 14 / 多选 17，含分步解析与高频公式卡）"
   },
   "chapters": [
-    "一、判断题（20题）",
-    "二、单选题（30题）",
-    "三、填空题（14题）",
-    "四、多选题（17题）"
+    "一、判断题",
+    "二、单选题",
+    "三、填空题",
+    "四、多选题",
+    "核心公式"
   ],
   "questions": [
     {
       "external_key": "tf-01",
-      "chapter": "一、判断题（20题）",
+      "chapter": "一、判断题",
       "q_type": "判断题",
       "difficulty": 1,
       "stem_md": "函数 $y = \\sin[\\ln(x^2 + 3)]$ 的复合过程是 $y = \\sin u$，$u = \\ln t$，$t = x^2 + 3$。",
-      "options": ["√ 正确", "× 错误"],
+      "options": [
+        "√ 正确",
+        "× 错误"
+      ],
       "answer_md": "√",
       "steps": [
         "由外向内拆解函数结构：最外层是正弦函数 $y = \\sin u$。",
         "中间层是对数函数 $u = \\ln t$。",
         "最内层是二次函数 $t = x^2 + 3$，回代后正好为 $y = \\sin[\\ln(x^2 + 3)]$，复合过程正确。"
       ],
-      "tags": ["复合函数"],
+      "tags": [
+        "复合函数"
+      ],
       "source": "《高等数学》总复习题(26）.doc"
     },
     {
       "external_key": "tf-02",
-      "chapter": "一、判断题（20题）",
+      "chapter": "一、判断题",
       "q_type": "判断题",
       "difficulty": 1,
       "stem_md": "无限个无穷小的乘积仍是无穷小。",
-      "options": ["√ 正确", "× 错误"],
+      "options": [
+        "√ 正确",
+        "× 错误"
+      ],
       "answer_md": "×",
       "steps": [
         "性质只对**有限个**无穷小的乘积成立。",
         "无限个无穷小相乘的结果不确定（例如 $\\lim_{n\\to\\infty} \\prod_{k=1}^{n} \\frac{1}{n}$ 虽为 0，但无限乘积可结合放大因子而不再是无穷小，如教材反例）。"
       ],
-      "tags": ["无穷小"],
+      "tags": [
+        "无穷小"
+      ],
       "source": "《高等数学》总复习题(26）.doc"
     },
     {
       "external_key": "tf-03",
-      "chapter": "一、判断题（20题）",
+      "chapter": "一、判断题",
       "q_type": "判断题",
       "difficulty": 2,
       "stem_md": "当 $x \\to 6$ 时，$x^2 - 5x - 6$ 是 $6 - x$ 的同阶无穷小。",
-      "options": ["√ 正确", "× 错误"],
+      "options": [
+        "√ 正确",
+        "× 错误"
+      ],
       "answer_md": "√",
       "steps": [
         "将分子因式分解：$x^2 - 5x - 6 = (x - 6)(x + 1)$。",
         "计算比值极限：$\\lim_{x\\to 6} \\frac{x^2 - 5x - 6}{6 - x} = \\lim_{x\\to 6} \\frac{(x - 6)(x + 1)}{-(x - 6)} = \\lim_{x\\to 6} -(x + 1) = -7$。",
         "因为比值极限为非零有限常数 $-7$，所以二者为同阶无穷小。"
       ],
-      "tags": ["无穷小比较", "同阶"],
+      "tags": [
+        "无穷小比较",
+        "同阶"
+      ],
       "source": "《高等数学》总复习题(26）.doc"
     },
     {
       "external_key": "tf-04",
-      "chapter": "一、判断题（20题）",
+      "chapter": "一、判断题",
       "q_type": "判断题",
       "difficulty": 1,
       "stem_md": "若极限 $\\lim_{x\\to x_0} f(x)$ 存在，且 $f(x)$ 在 $x = x_0$ 处有定义，则函数 $f(x)$ 在 $x_0$ 处连续。",
-      "options": ["√ 正确", "× 错误"],
+      "options": [
+        "√ 正确",
+        "× 错误"
+      ],
       "answer_md": "×",
       "steps": [
         "函数在 $x_0$ 处连续需要三个条件：有定义、极限存在、**且极限值等于该点函数值**。",
         "题干缺少关键条件 $\\lim_{x\\to x_0} f(x) = f(x_0)$（若不相等则为可去间断点）。"
       ],
-      "tags": ["连续性"],
+      "tags": [
+        "连续性"
+      ],
       "source": "《高等数学》总复习题(26）.doc"
     },
     {
       "external_key": "tf-05",
-      "chapter": "一、判断题（20题）",
+      "chapter": "一、判断题",
       "q_type": "判断题",
       "difficulty": 1,
       "stem_md": "函数可导就一定连续，但是函数连续则不一定可导。",
-      "options": ["√ 正确", "× 错误"],
+      "options": [
+        "√ 正确",
+        "× 错误"
+      ],
       "answer_md": "√",
       "steps": [
         "可导必连续是微分学基本定理。",
         "连续不一定可导，经典反例：$f(x) = |x|$ 在 $x = 0$ 处连续但不可导。"
       ],
-      "tags": ["可导与连续"],
+      "tags": [
+        "可导与连续"
+      ],
       "source": "《高等数学》总复习题(26）.doc"
     },
     {
       "external_key": "tf-06",
-      "chapter": "一、判断题（20题）",
+      "chapter": "一、判断题",
       "q_type": "判断题",
       "difficulty": 1,
       "stem_md": "$[u(x)\\cdot v(x)]' = u'(x)\\cdot v'(x)$。",
-      "options": ["√ 正确", "× 错误"],
+      "options": [
+        "√ 正确",
+        "× 错误"
+      ],
       "answer_md": "×",
       "steps": [
         "正确的乘积求导法则是：$[u(x)v(x)]' = u'(x)v(x) + u(x)v'(x)$。",
         "不能把乘积的导数直接拆成导数的乘积。"
       ],
-      "tags": ["求导法则"],
+      "tags": [
+        "求导法则"
+      ],
       "source": "《高等数学》总复习题(26）.doc"
     },
     {
       "external_key": "tf-07",
-      "chapter": "一、判断题（20题）",
+      "chapter": "一、判断题",
       "q_type": "判断题",
       "difficulty": 2,
       "stem_md": "$\\left(\\frac{e^x}{x^2}\\right)' = \\frac{xe^x - 2e^x}{x^3}$。",
-      "options": ["√ 正确", "× 错误"],
+      "options": [
+        "√ 正确",
+        "× 错误"
+      ],
       "answer_md": "√",
       "steps": [
         "应用商的求导法则：$\\left(\\frac{u}{v}\\right)' = \\frac{u'v - uv'}{v^2}$。",
         "代入 $u = e^x, v = x^2$：$\\frac{e^x \\cdot x^2 - e^x \\cdot 2x}{x^4} = \\frac{x(xe^x - 2e^x)}{x^4} = \\frac{xe^x - 2e^x}{x^3}$。"
       ],
-      "tags": ["商的求导"],
+      "tags": [
+        "商的求导"
+      ],
       "source": "《高等数学》总复习题(26）.doc"
     },
     {
       "external_key": "tf-08",
-      "chapter": "一、判断题（20题）",
+      "chapter": "一、判断题",
       "q_type": "判断题",
       "difficulty": 1,
       "stem_md": "$dy \\approx \\Delta y$ 的前提条件是 $|\\Delta x|$ 很小。",
-      "options": ["√ 正确", "× 错误"],
+      "options": [
+        "√ 正确",
+        "× 错误"
+      ],
       "answer_md": "√",
       "steps": [
         "可微时 $\\Delta y = dy + o(\\Delta x)$。",
         "只有当 $|\\Delta x|$ 很小时，高阶无穷小 $o(\\Delta x)$ 才能忽略，从而近似 $dy \\approx \\Delta y$。"
       ],
-      "tags": ["微分"],
+      "tags": [
+        "微分"
+      ],
       "source": "《高等数学》总复习题(26）.doc"
     },
     {
       "external_key": "tf-09",
-      "chapter": "一、判断题（20题）",
+      "chapter": "一、判断题",
       "q_type": "判断题",
       "difficulty": 1,
       "stem_md": "极大值不一定是最大值。",
-      "options": ["√ 正确", "× 错误"],
+      "options": [
+        "√ 正确",
+        "× 错误"
+      ],
       "answer_md": "√",
       "steps": [
         "极大值是局部概念（邻域内最大），最大值是全局概念（整个定义域/闭区间内最大），两者不等价。"
       ],
-      "tags": ["极值与最值"],
+      "tags": [
+        "极值与最值"
+      ],
       "source": "《高等数学》总复习题(26）.doc"
     },
     {
       "external_key": "tf-10",
-      "chapter": "一、判断题（20题）",
+      "chapter": "一、判断题",
       "q_type": "判断题",
       "difficulty": 1,
       "stem_md": "函数导数等于零的点不一定是函数的极值点。",
-      "options": ["√ 正确", "× 错误"],
+      "options": [
+        "√ 正确",
+        "× 错误"
+      ],
       "answer_md": "√",
       "steps": [
         "导数为 0 的点称为驻点，只是极值点的必要条件（对可导函数）。",
         "反例：$y = x^3$ 在 $x = 0$ 处 $y'(0) = 0$，但它是拐点而非极值点。"
       ],
-      "tags": ["驻点", "极值"],
+      "tags": [
+        "驻点",
+        "极值"
+      ],
       "source": "《高等数学》总复习题(26）.doc"
     },
     {
       "external_key": "tf-11",
-      "chapter": "一、判断题（20题）",
+      "chapter": "一、判断题",
       "q_type": "判断题",
       "difficulty": 2,
       "stem_md": "曲线 $y = x^5$ 的极大值点为 $(0,0)$。",
-      "options": ["√ 正确", "× 错误"],
+      "options": [
+        "√ 正确",
+        "× 错误"
+      ],
       "answer_md": "×",
       "steps": [
         "求一阶导数：$y' = 5x^4 \\ge 0$ 恒成立。",
         "函数在 $(-\\infty, +\\infty)$ 上单调递增，没有极大值点也没有极小值点。"
       ],
-      "tags": ["极值", "单调性"],
+      "tags": [
+        "极值",
+        "单调性"
+      ],
       "source": "《高等数学》总复习题(26）.doc"
     },
     {
       "external_key": "tf-12",
-      "chapter": "一、判断题（20题）",
+      "chapter": "一、判断题",
       "q_type": "判断题",
       "difficulty": 2,
       "stem_md": "曲线 $y = x^5$ 无拐点。",
-      "options": ["√ 正确", "× 错误"],
+      "options": [
+        "√ 正确",
+        "× 错误"
+      ],
       "answer_md": "×",
       "steps": [
         "求二阶导数：$y'' = 20x^3$。",
         "当 $x < 0$ 时 $y'' < 0$，当 $x > 0$ 时 $y'' > 0$，凹凸性在 $x = 0$ 两侧发生改变。",
         "因此 $(0,0)$ 是曲线的拐点。"
       ],
-      "tags": ["拐点", "凹凸性"],
+      "tags": [
+        "拐点",
+        "凹凸性"
+      ],
       "source": "《高等数学》总复习题(26）.doc"
     },
     {
       "external_key": "tf-13",
-      "chapter": "一、判断题（20题）",
+      "chapter": "一、判断题",
       "q_type": "判断题",
       "difficulty": 1,
       "stem_md": "若 $F'(x) = f(x)$，则 $F(x) + 5$ 是 $f(x)$ 的原函数。",
-      "options": ["√ 正确", "× 错误"],
+      "options": [
+        "√ 正确",
+        "× 错误"
+      ],
       "answer_md": "√",
       "steps": [
         "求导验证：$[F(x) + 5]' = F'(x) + 0 = f(x)$。",
         "常数求导为 0，满足原函数定义。"
       ],
-      "tags": ["原函数"],
+      "tags": [
+        "原函数"
+      ],
       "source": "《高等数学》总复习题(26）.doc"
     },
     {
       "external_key": "tf-14",
-      "chapter": "一、判断题（20题）",
+      "chapter": "一、判断题",
       "q_type": "判断题",
       "difficulty": 1,
       "stem_md": "$\\int x^9\\,dx = \\frac{1}{10}x^{10} + C$",
-      "options": ["√ 正确", "× 错误"],
+      "options": [
+        "√ 正确",
+        "× 错误"
+      ],
       "answer_md": "√",
       "steps": [
         "套用幂函数积分公式 $\\int x^n\\,dx = \\frac{1}{n+1}x^{n+1} + C$（$n \\ne -1$）。",
         "取 $n = 9$ 即得 $\\frac{1}{10}x^{10} + C$。"
       ],
-      "tags": ["不定积分"],
+      "tags": [
+        "不定积分"
+      ],
       "source": "《高等数学》总复习题(26）.doc"
     },
     {
       "external_key": "tf-15",
-      "chapter": "一、判断题（20题）",
+      "chapter": "一、判断题",
       "q_type": "判断题",
       "difficulty": 1,
       "stem_md": "$\\int f'(x)\\,dx = f(x) + C$",
-      "options": ["√ 正确", "× 错误"],
+      "options": [
+        "√ 正确",
+        "× 错误"
+      ],
       "answer_md": "√",
       "steps": [
         "不定积分与求导互为逆运算，先求导再积分会多出一个任意常数 $C$。"
       ],
-      "tags": ["不定积分性质"],
+      "tags": [
+        "不定积分性质"
+      ],
       "source": "《高等数学》总复习题(26）.doc"
     },
     {
       "external_key": "tf-16",
-      "chapter": "一、判断题（20题）",
+      "chapter": "一、判断题",
       "q_type": "判断题",
       "difficulty": 1,
       "stem_md": "如果 $f'(x) = g'(x)$，则 $f(x)$ 与 $g(x)$ 只相差一个常数。",
-      "options": ["√ 正确", "× 错误"],
+      "options": [
+        "√ 正确",
+        "× 错误"
+      ],
       "answer_md": "√",
       "steps": [
         "构造辅助函数 $h(x) = f(x) - g(x)$，则 $h'(x) = 0$。",
         "在同一区间内导数恒为 0 的函数必为常数，故 $f(x) - g(x) = C$。"
       ],
-      "tags": ["原函数", "中值定理"],
+      "tags": [
+        "原函数",
+        "中值定理"
+      ],
       "source": "《高等数学》总复习题(26）.doc"
     },
     {
       "external_key": "tf-17",
-      "chapter": "一、判断题（20题）",
+      "chapter": "一、判断题",
       "q_type": "判断题",
       "difficulty": 1,
       "stem_md": "$\\int_a^b f(x)\\,dx = f(b) - f(a)$",
-      "options": ["√ 正确", "× 错误"],
+      "options": [
+        "√ 正确",
+        "× 错误"
+      ],
       "answer_md": "×",
       "steps": [
         "牛顿-莱布尼茨公式是 $\\int_a^b f(x)\\,dx = F(b) - F(a)$，其中 $F(x)$ 是 $f(x)$ 的**原函数**，不是 $f(x)$ 本身。"
       ],
-      "tags": ["牛顿-莱布尼茨公式"],
+      "tags": [
+        "牛顿-莱布尼茨公式"
+      ],
       "source": "《高等数学》总复习题(26）.doc"
     },
     {
       "external_key": "tf-18",
-      "chapter": "一、判断题（20题）",
+      "chapter": "一、判断题",
       "q_type": "判断题",
       "difficulty": 1,
       "stem_md": "$\\int_a^b f(x)\\,dx = \\int_b^a f(x)\\,dx$",
-      "options": ["√ 正确", "× 错误"],
+      "options": [
+        "√ 正确",
+        "× 错误"
+      ],
       "answer_md": "×",
       "steps": [
         "交换定积分的上下限，积分值要**变号**：$\\int_a^b f(x)\\,dx = -\\int_b^a f(x)\\,dx$。"
       ],
-      "tags": ["定积分性质"],
+      "tags": [
+        "定积分性质"
+      ],
       "source": "《高等数学》总复习题(26）.doc"
     },
     {
       "external_key": "tf-19",
-      "chapter": "一、判断题（20题）",
+      "chapter": "一、判断题",
       "q_type": "判断题",
       "difficulty": 1,
       "stem_md": "$\\left(\\int_0^{\\pi} \\sin^3 x\\,dx\\right)' = 0$",
-      "options": ["√ 正确", "× 错误"],
+      "options": [
+        "√ 正确",
+        "× 错误"
+      ],
       "answer_md": "√",
       "steps": [
         "定积分 $\\int_0^{\\pi} \\sin^3 x\\,dx$ 的结果是一个确定的常数。",
         "任何常数的导数都为 $0$。"
       ],
-      "tags": ["定积分", "求导"],
+      "tags": [
+        "定积分",
+        "求导"
+      ],
       "source": "《高等数学》总复习题(26）.doc"
     },
     {
       "external_key": "tf-20",
-      "chapter": "一、判断题（20题）",
+      "chapter": "一、判断题",
       "q_type": "判断题",
       "difficulty": 2,
       "stem_md": "$\\int_{-5}^{5} (x\\cos x + 2)\\,dx = 20$",
-      "options": ["√ 正确", "× 错误"],
+      "options": [
+        "√ 正确",
+        "× 错误"
+      ],
       "answer_md": "√",
       "steps": [
         "积分区间 $[-5, 5]$ 关于原点对称。",
         "$x\\cos x$ 是奇函数（奇×偶=奇），其在对称区间上的积分为 $0$。",
         "剩余 $\\int_{-5}^{5} 2\\,dx = 2 \\times [5 - (-5)] = 20$。"
       ],
-      "tags": ["奇偶函数定积分"],
+      "tags": [
+        "奇偶函数定积分"
+      ],
       "source": "《高等数学》总复习题(26）.doc"
     },
     {
       "external_key": "sc-01",
-      "chapter": "二、单选题（30题）",
+      "chapter": "二、单选题",
       "q_type": "选择题",
       "difficulty": 1,
       "stem_md": "函数 $y = \\sqrt{x - 2}$ 的定义域为（ ）。",
-      "options": ["A. $[2,+\\infty)$", "B. $(2,+\\infty)$", "C. $(1,2)$", "D. $[1,2]$"],
+      "options": [
+        "A. $[2,+\\infty)$",
+        "B. $(2,+\\infty)$",
+        "C. $(1,2)$",
+        "D. $[1,2]$"
+      ],
       "answer_md": "A",
       "steps": [
         "偶次根号下的表达式必须非负：$x - 2 \\ge 0$。",
         "解得 $x \\ge 2$，即区间 $[2, +\\infty)$。"
       ],
-      "tags": ["定义域"],
+      "tags": [
+        "定义域"
+      ],
       "source": "《高等数学》总复习题(26）.doc"
     },
     {
       "external_key": "sc-02",
-      "chapter": "二、单选题（30题）",
+      "chapter": "二、单选题",
       "q_type": "选择题",
       "difficulty": 1,
       "stem_md": "函数 $\\lim_{x\\to 1} \\frac{x^2 - 3x + 2}{x - 1}$ 的极限为（ ）。",
-      "options": ["A. $0$", "B. $1$", "C. $-1$", "D. $\\infty$"],
+      "options": [
+        "A. $0$",
+        "B. $1$",
+        "C. $-1$",
+        "D. $\\infty$"
+      ],
       "answer_md": "C",
       "steps": [
         "代入 $x=1$ 得 $\\frac{0}{0}$ 型未定式。",
         "分子因式分解：$x^2 - 3x + 2 = (x - 1)(x - 2)$。",
         "约去公因子 $(x - 1)$：$\\lim_{x\\to 1}(x - 2) = 1 - 2 = -1$。"
       ],
-      "tags": ["极限", "因式分解"],
+      "tags": [
+        "极限",
+        "因式分解"
+      ],
       "source": "《高等数学》总复习题(26）.doc"
     },
     {
       "external_key": "sc-03",
-      "chapter": "二、单选题（30题）",
+      "chapter": "二、单选题",
       "q_type": "选择题",
       "difficulty": 1,
       "stem_md": "函数 $\\lim_{x\\to \\infty} \\frac{x^2 + 2x + 1}{x^2 - 1}$ 的极限为（ ）。",
-      "options": ["A. $1$", "B. $0$", "C. $-1$", "D. $\\infty$"],
+      "options": [
+        "A. $1$",
+        "B. $0$",
+        "C. $-1$",
+        "D. $\\infty$"
+      ],
       "answer_md": "A",
       "steps": [
         "属于 $\\frac{\\infty}{\\infty}$ 型，分子分母同除以最高次项 $x^2$。",
         "原式 $= \\lim_{x\\to\\infty} \\frac{1 + 2/x + 1/x^2}{1 - 1/x^2} = \\frac{1}{1} = 1$。"
       ],
-      "tags": ["抓大头", "极限"],
+      "tags": [
+        "抓大头",
+        "极限"
+      ],
       "source": "《高等数学》总复习题(26）.doc"
     },
     {
       "external_key": "sc-04",
-      "chapter": "二、单选题（30题）",
+      "chapter": "二、单选题",
       "q_type": "选择题",
       "difficulty": 2,
       "stem_md": "极限 $\\lim_{x\\to\\infty} \\left(1 - \\frac{2}{x}\\right)^x$ 等于（ ）。",
-      "options": ["A. $e$", "B. $1$", "C. $0$", "D. $e^{-2}$"],
+      "options": [
+        "A. $e$",
+        "B. $1$",
+        "C. $0$",
+        "D. $e^{-2}$"
+      ],
       "answer_md": "D",
       "steps": [
         "套用第二个重要极限 $\\lim_{t\\to\\infty} \\left(1 + \\frac{1}{t}\\right)^t = e$。",
         "改写原式：$\\left[\\left(1 + \\frac{1}{-x/2}\\right)^{-x/2}\\right]^{-2} \\to e^{-2}$。"
       ],
-      "tags": ["重要极限"],
+      "tags": [
+        "重要极限"
+      ],
       "source": "《高等数学》总复习题(26）.doc"
     },
     {
       "external_key": "sc-05",
-      "chapter": "二、单选题（30题）",
+      "chapter": "二、单选题",
       "q_type": "选择题",
       "difficulty": 1,
       "stem_md": "极限 $\\lim_{x\\to 0} \\frac{\\sin^2 x}{4x}$ 等于（ ）。",
-      "options": ["A. $\\frac{\\pi}{2}$", "B. $1$", "C. $0$", "D. $\\infty$"],
+      "options": [
+        "A. $\\frac{\\pi}{2}$",
+        "B. $1$",
+        "C. $0$",
+        "D. $\\infty$"
+      ],
       "answer_md": "C",
       "steps": [
         "拆分：$\\lim_{x\\to 0} \\frac{\\sin x}{x} \\cdot \\frac{\\sin x}{4}$。",
         "利用 $\\lim_{x\\to 0} \\frac{\\sin x}{x} = 1$ 和 $\\lim_{x\\to 0} \\sin x = 0$，结果为 $1 \\times 0 = 0$。"
       ],
-      "tags": ["重要极限", "等价无穷小"],
+      "tags": [
+        "重要极限",
+        "等价无穷小"
+      ],
       "source": "《高等数学》总复习题(26）.doc"
     },
     {
       "external_key": "sc-06",
-      "chapter": "二、单选题（30题）",
+      "chapter": "二、单选题",
       "q_type": "选择题",
       "difficulty": 2,
       "stem_md": "极限 $\\lim_{x\\to 0} \\frac{e^{2x} - 1}{\\ln(1 + 2x)}$ 等于（ ）。",
-      "options": ["A. $2$", "B. $1$", "C. $0$", "D. $\\infty$"],
+      "options": [
+        "A. $2$",
+        "B. $1$",
+        "C. $0$",
+        "D. $\\infty$"
+      ],
       "answer_md": "B",
       "steps": [
         "当 $x \\to 0$ 时，使用等价无穷小替换：$e^{2x} - 1 \\sim 2x$，$\\ln(1 + 2x) \\sim 2x$。",
         "原式 $= \\lim_{x\\to 0} \\frac{2x}{2x} = 1$。"
       ],
-      "tags": ["等价无穷小"],
+      "tags": [
+        "等价无穷小"
+      ],
       "source": "《高等数学》总复习题(26）.doc"
     },
     {
       "external_key": "sc-07",
-      "chapter": "二、单选题（30题）",
+      "chapter": "二、单选题",
       "q_type": "选择题",
       "difficulty": 1,
       "stem_md": "函数 $y = 3x^4 - 2$ 在点 $(1, 1)$ 处的切线斜率为（ ）。",
-      "options": ["A. $2$", "B. $12$", "C. $1$", "D. $-1$"],
+      "options": [
+        "A. $2$",
+        "B. $12$",
+        "C. $1$",
+        "D. $-1$"
+      ],
       "answer_md": "B",
       "steps": [
         "切线斜率等于该点的一阶导数：$y' = 12x^3$。",
         "代入 $x = 1$：$y'(1) = 12 \\times 1^3 = 12$。"
       ],
-      "tags": ["导数几何意义", "切线斜率"],
+      "tags": [
+        "导数几何意义",
+        "切线斜率"
+      ],
       "source": "《高等数学》总复习题(26）.doc"
     },
     {
       "external_key": "sc-08",
-      "chapter": "二、单选题（30题）",
+      "chapter": "二、单选题",
       "q_type": "选择题",
       "difficulty": 1,
       "stem_md": "$y = x^4 + 2\\sin x - e^2$ 的导数为（ ）。",
@@ -436,12 +596,14 @@
         "逐项求导：$(x^4)' = 4x^3$，$(2\\sin x)' = 2\\cos x$。",
         "注意 $e^2$ 是常数，常数的导数为 $0$！故 $y' = 4x^3 + 2\\cos x$。"
       ],
-      "tags": ["基本求导"],
+      "tags": [
+        "基本求导"
+      ],
       "source": "《高等数学》总复习题(26）.doc"
     },
     {
       "external_key": "sc-09",
-      "chapter": "二、单选题（30题）",
+      "chapter": "二、单选题",
       "q_type": "选择题",
       "difficulty": 1,
       "stem_md": "求复合函数 $y = \\cos(\\ln x)$ 的导数（ ）。",
@@ -456,12 +618,14 @@
         "应用链式法则：先对外层 $\\cos u$ 求导得 $-\\sin u$。",
         "再乘以内层 $\\ln x$ 的导数 $\\frac{1}{x}$，得到 $y' = -\\sin(\\ln x)\\cdot\\frac{1}{x}$。"
       ],
-      "tags": ["复合函数求导"],
+      "tags": [
+        "复合函数求导"
+      ],
       "source": "《高等数学》总复习题(26）.doc"
     },
     {
       "external_key": "sc-10",
-      "chapter": "二、单选题（30题）",
+      "chapter": "二、单选题",
       "q_type": "选择题",
       "difficulty": 2,
       "stem_md": "求参数方程函数 $\\begin{cases} x = \\sin t \\\\ y = -t^2 \\end{cases}$ 的导数 $\\frac{dy}{dx}$（ ）。",
@@ -477,12 +641,14 @@
         "计算 $y'(t) = -2t$，$x'(t) = \\cos t$。",
         "代入得 $\\frac{dy}{dx} = -\\frac{2t}{\\cos t}$。"
       ],
-      "tags": ["参数方程求导"],
+      "tags": [
+        "参数方程求导"
+      ],
       "source": "《高等数学》总复习题(26）.doc"
     },
     {
       "external_key": "sc-11",
-      "chapter": "二、单选题（30题）",
+      "chapter": "二、单选题",
       "q_type": "选择题",
       "difficulty": 2,
       "stem_md": "求 $y = 2e^{-x^2}$ 的二阶导数（ ）。",
@@ -497,12 +663,14 @@
         "先求一阶导数：$y' = 2e^{-x^2} \\cdot (-2x) = -4xe^{-x^2}$。",
         "再对 $y'$ 使用乘积求导：$y'' = -4e^{-x^2} + (-4x)e^{-x^2}(-2x) = -4e^{-x^2} + 8x^2 e^{-x^2}$。"
       ],
-      "tags": ["二阶导数"],
+      "tags": [
+        "二阶导数"
+      ],
       "source": "《高等数学》总复习题(26）.doc"
     },
     {
       "external_key": "sc-12",
-      "chapter": "二、单选题（30题）",
+      "chapter": "二、单选题",
       "q_type": "选择题",
       "difficulty": 1,
       "stem_md": "求函数 $y = x\\cos x$ 的微分 $dy$（ ）。",
@@ -517,27 +685,37 @@
         "先求导数：$y' = 1\\cdot\\cos x + x(-\\sin x) = \\cos x - x\\sin x$。",
         "微分 $dy = y'dx = (\\cos x - x\\sin x)dx$（千万别漏掉最后的 $dx$）。"
       ],
-      "tags": ["微分"],
+      "tags": [
+        "微分"
+      ],
       "source": "《高等数学》总复习题(26）.doc"
     },
     {
       "external_key": "sc-13",
-      "chapter": "二、单选题（30题）",
+      "chapter": "二、单选题",
       "q_type": "选择题",
       "difficulty": 2,
       "stem_md": "$\\lim_{x\\to 0} \\frac{e^{2x} - 1}{x^2 - x} =$（ ）。",
-      "options": ["A. $-1$", "B. $-2$", "C. $0$", "D. $1$"],
+      "options": [
+        "A. $-1$",
+        "B. $-2$",
+        "C. $0$",
+        "D. $1$"
+      ],
       "answer_md": "B",
       "steps": [
         "分子使用等价无穷小 $e^{2x} - 1 \\sim 2x$，分母提取公因子 $x(x - 1)$。",
         "原式 $= \\lim_{x\\to 0} \\frac{2x}{x(x - 1)} = \\lim_{x\\to 0} \\frac{2}{x - 1} = -2$。"
       ],
-      "tags": ["极限", "等价无穷小"],
+      "tags": [
+        "极限",
+        "等价无穷小"
+      ],
       "source": "《高等数学》总复习题(26）.doc"
     },
     {
       "external_key": "sc-14",
-      "chapter": "二、单选题（30题）",
+      "chapter": "二、单选题",
       "q_type": "选择题",
       "difficulty": 2,
       "stem_md": "函数 $f(x) = x^3 - 12x$ 为增函数的区间是（ ）。",
@@ -552,27 +730,36 @@
         "求导：$f'(x) = 3x^2 - 12 = 3(x - 2)(x + 2)$。",
         "令 $f'(x) > 0$，解得 $x < -2$ 或 $x > 2$，即 $(-\\infty, -2) \\cup (2, +\\infty)$。"
       ],
-      "tags": ["单调区间"],
+      "tags": [
+        "单调区间"
+      ],
       "source": "《高等数学》总复习题(26）.doc"
     },
     {
       "external_key": "sc-15",
-      "chapter": "二、单选题（30题）",
+      "chapter": "二、单选题",
       "q_type": "选择题",
       "difficulty": 1,
       "stem_md": "曲线 $y = \\frac{x + 5}{x - 2}$ 的水平渐近线方程为（ ）。",
-      "options": ["A. $y = 3$", "B. $y = 2$", "C. $y = 5$", "D. $y = 1$"],
+      "options": [
+        "A. $y = 3$",
+        "B. $y = 2$",
+        "C. $y = 5$",
+        "D. $y = 1$"
+      ],
       "answer_md": "D",
       "steps": [
         "水平渐近线由 $x \\to \\infty$ 时的极限决定。",
         "$\\lim_{x\\to\\infty} \\frac{x + 5}{x - 2} = 1$，因此水平渐近线为 $y = 1$。"
       ],
-      "tags": ["渐近线"],
+      "tags": [
+        "渐近线"
+      ],
       "source": "《高等数学》总复习题(26）.doc"
     },
     {
       "external_key": "sc-16",
-      "chapter": "二、单选题（30题）",
+      "chapter": "二、单选题",
       "q_type": "选择题",
       "difficulty": 2,
       "stem_md": "函数 $f(x) = x^3 - 6x$ 为凸图形的区间是（ ）。",
@@ -587,59 +774,82 @@
         "求二阶导数：$f'(x) = 3x^2 - 6$，$f''(x) = 6x$。",
         "按国内教材常见定义，上凸区间满足 $f''(x) < 0$，即 $x < 0$，区间为 $(-\\infty, 0)$。"
       ],
-      "tags": ["凹凸性"],
+      "tags": [
+        "凹凸性"
+      ],
       "source": "《高等数学》总复习题(26）.doc"
     },
     {
       "external_key": "sc-17",
-      "chapter": "二、单选题（30题）",
+      "chapter": "二、单选题",
       "q_type": "选择题",
       "difficulty": 2,
       "stem_md": "函数 $f(x) = x^3 - 12x$ 的极大值为（ ）。",
-      "options": ["A. $12$", "B. $-2$", "C. $16$", "D. $3$"],
+      "options": [
+        "A. $12$",
+        "B. $-2$",
+        "C. $16$",
+        "D. $3$"
+      ],
       "answer_md": "C",
       "steps": [
         "求导并令 $f'(x) = 3x^2 - 12 = 0$，得驻点 $x = -2$ 和 $x = 2$。",
         "二阶导数 $f''(x) = 6x$，$f''(-2) = -12 < 0$，故 $x = -2$ 处取得极大值。",
         "代入计算极大值：$f(-2) = (-2)^3 - 12(-2) = -8 + 24 = 16$。"
       ],
-      "tags": ["极大值"],
+      "tags": [
+        "极大值"
+      ],
       "source": "《高等数学》总复习题(26）.doc"
     },
     {
       "external_key": "sc-18",
-      "chapter": "二、单选题（30题）",
+      "chapter": "二、单选题",
       "q_type": "选择题",
       "difficulty": 2,
       "stem_md": "函数 $f(x) = 3x^2 - x^3$ 在区间 $[-1, 4]$ 的最小值为（ ）。",
-      "options": ["A. $-16$", "B. $-24$", "C. $-2$", "D. $-4$"],
+      "options": [
+        "A. $-16$",
+        "B. $-24$",
+        "C. $-2$",
+        "D. $-4$"
+      ],
       "answer_md": "A",
       "steps": [
         "求导：$f'(x) = 6x - 3x^2 = 3x(2 - x)$，驻点为 $x = 0$ 与 $x = 2$（均在 $[-1,4]$ 内）。",
         "比较端点与驻点函数值：$f(-1)=4$，$f(0)=0$，$f(2)=4$，$f(4)=48-64=-16$。",
         "最小值为 $-16$。"
       ],
-      "tags": ["闭区间最值"],
+      "tags": [
+        "闭区间最值"
+      ],
       "source": "《高等数学》总复习题(26）.doc"
     },
     {
       "external_key": "sc-19",
-      "chapter": "二、单选题（30题）",
+      "chapter": "二、单选题",
       "q_type": "选择题",
       "difficulty": 1,
       "stem_md": "$\\int \\frac{1}{\\sqrt{1 - x^2}}\\,dx =$（ ）。",
-      "options": ["A. $\\arctan x + C$", "B. $\\arctan x$", "C. $\\arcsin x + C$", "D. $\\arcsin x$"],
+      "options": [
+        "A. $\\arctan x + C$",
+        "B. $\\arctan x$",
+        "C. $\\arcsin x + C$",
+        "D. $\\arcsin x$"
+      ],
       "answer_md": "C",
       "steps": [
         "因为 $(\\arcsin x)' = \\frac{1}{\\sqrt{1 - x^2}}$。",
         "不定积分结果必须加上任意常数 $+ C$，故选 $\\arcsin x + C$。"
       ],
-      "tags": ["基本积分公式"],
+      "tags": [
+        "基本积分公式"
+      ],
       "source": "《高等数学》总复习题(26）.doc"
     },
     {
       "external_key": "sc-20",
-      "chapter": "二、单选题（30题）",
+      "chapter": "二、单选题",
       "q_type": "选择题",
       "difficulty": 2,
       "stem_md": "$\\int (x^3 + 3^x + 2\\sec^2 x - 4e^x)\\,dx =$（ ）。",
@@ -654,12 +864,14 @@
         "逐项积分：$\\int x^3\\,dx = \\frac{1}{4}x^4$，$\\int 3^x\\,dx = \\frac{3^x}{\\ln 3}$。",
         "$\\int 2\\sec^2 x\\,dx = 2\\tan x$，$\\int (-4e^x)\\,dx = -4e^x$，最后加上 $+C$。"
       ],
-      "tags": ["基本积分公式"],
+      "tags": [
+        "基本积分公式"
+      ],
       "source": "《高等数学》总复习题(26）.doc"
     },
     {
       "external_key": "sc-21",
-      "chapter": "二、单选题（30题）",
+      "chapter": "二、单选题",
       "q_type": "选择题",
       "difficulty": 2,
       "stem_md": "$\\int (1 - 3x)^5\\,dx =$（ ）。",
@@ -674,12 +886,14 @@
         "凑微分：令 $u = 1 - 3x$，则 $du = -3dx$，$dx = -\\frac{1}{3}du$。",
         "原式 $= -\\frac{1}{3}\\int u^5\\,du = -\\frac{1}{3}\\cdot\\frac{u^6}{6} + C = -\\frac{1}{18}(1 - 3x)^6 + C$。"
       ],
-      "tags": ["凑微分"],
+      "tags": [
+        "凑微分"
+      ],
       "source": "《高等数学》总复习题(26）.doc"
     },
     {
       "external_key": "sc-22",
-      "chapter": "二、单选题（30题）",
+      "chapter": "二、单选题",
       "q_type": "选择题",
       "difficulty": 2,
       "stem_md": "$\\int x\\sqrt{x^2 - 8}\\,dx =$（ ）。",
@@ -694,12 +908,14 @@
         "凑微分：$x\\,dx = \\frac{1}{2}d(x^2 - 8)$。",
         "原式 $= \\frac{1}{2}\\int (x^2 - 8)^{1/2}\\,d(x^2 - 8) = \\frac{1}{2}\\cdot\\frac{2}{3}(x^2 - 8)^{3/2} + C = \\frac{1}{3}(x^2 - 8)^{3/2} + C$。"
       ],
-      "tags": ["第一类换元法"],
+      "tags": [
+        "第一类换元法"
+      ],
       "source": "《高等数学》总复习题(26）.doc"
     },
     {
       "external_key": "sc-23",
-      "chapter": "二、单选题（30题）",
+      "chapter": "二、单选题",
       "q_type": "选择题",
       "difficulty": 3,
       "stem_md": "$\\int \\frac{2}{1 + \\sqrt[3]{x}}\\,dx =$（ ）。",
@@ -715,12 +931,15 @@
         "原式 $= \\int \\frac{2\\cdot 3t^2}{1 + t}\\,dt = 6\\int \\frac{t^2 - 1 + 1}{t + 1}\\,dt = 6\\int \\left(t - 1 + \\frac{1}{t + 1}\\right)dt$。",
         "逐项积分得 $6\\left(\\frac{1}{2}t^2 - t + \\ln|t+1|\\right) + C = 3x^{2/3} - 6x^{1/3} + 6\\ln|x^{1/3}+1| + C$。"
       ],
-      "tags": ["第二类换元法", "根式换元"],
+      "tags": [
+        "第二类换元法",
+        "根式换元"
+      ],
       "source": "《高等数学》总复习题(26）.doc"
     },
     {
       "external_key": "sc-24",
-      "chapter": "二、单选题（30题）",
+      "chapter": "二、单选题",
       "q_type": "选择题",
       "difficulty": 2,
       "stem_md": "$\\int 2xe^x\\,dx =$（ ）。",
@@ -735,103 +954,150 @@
         "分部积分：$\\int u\\,dv = uv - \\int v\\,du$，令 $u = 2x, dv = e^x dx$。",
         "原式 $= 2xe^x - \\int 2e^x\\,dx = 2xe^x - 2e^x + C$。"
       ],
-      "tags": ["分部积分法"],
+      "tags": [
+        "分部积分法"
+      ],
       "source": "《高等数学》总复习题(26）.doc"
     },
     {
       "external_key": "sc-25",
-      "chapter": "二、单选题（30题）",
+      "chapter": "二、单选题",
       "q_type": "选择题",
       "difficulty": 1,
       "stem_md": "求定积分：$\\int_1^3 \\frac{1}{x}\\,dx$",
-      "options": ["A. $\\ln 3$", "B. $0$", "C. $3$", "D. $1$"],
+      "options": [
+        "A. $\\ln 3$",
+        "B. $0$",
+        "C. $3$",
+        "D. $1$"
+      ],
       "answer_md": "A",
       "steps": [
         "原函数为 $\\ln|x|$。",
         "代入上下限：$\\ln 3 - \\ln 1 = \\ln 3 - 0 = \\ln 3$。"
       ],
-      "tags": ["定积分计算"],
+      "tags": [
+        "定积分计算"
+      ],
       "source": "《高等数学》总复习题(26）.doc"
     },
     {
       "external_key": "sc-26",
-      "chapter": "二、单选题（30题）",
+      "chapter": "二、单选题",
       "q_type": "选择题",
       "difficulty": 1,
       "stem_md": "求定积分：$\\int_0^1 (2x + 3)\\,dx$",
-      "options": ["A. $-2$", "B. $-1$", "C. $0$", "D. $4$"],
+      "options": [
+        "A. $-2$",
+        "B. $-1$",
+        "C. $0$",
+        "D. $4$"
+      ],
       "answer_md": "D",
       "steps": [
         "原函数为 $x^2 + 3x$。",
         "代入上下限：$(1^2 + 3\\cdot 1) - 0 = 4$。"
       ],
-      "tags": ["定积分计算"],
+      "tags": [
+        "定积分计算"
+      ],
       "source": "《高等数学》总复习题(26）.doc"
     },
     {
       "external_key": "sc-27",
-      "chapter": "二、单选题（30题）",
+      "chapter": "二、单选题",
       "q_type": "选择题",
       "difficulty": 1,
       "stem_md": "求由曲线 $y = x^3$ 与直线 $x = 0$，$x = 2$ 及 $x$ 轴所围成的曲边梯形的面积（ ）。",
-      "options": ["A. $\\frac{7}{3}$", "B. $\\frac{1}{3}$", "C. $3$", "D. $4$"],
+      "options": [
+        "A. $\\frac{7}{3}$",
+        "B. $\\frac{1}{3}$",
+        "C. $3$",
+        "D. $4$"
+      ],
       "answer_md": "D",
       "steps": [
         "在 $[0, 2]$ 上 $x^3 \\ge 0$，面积 $S = \\int_0^2 x^3\\,dx$。",
         "计算：$\\left[\\frac{1}{4}x^4\\right]_0^2 = \\frac{16}{4} - 0 = 4$。"
       ],
-      "tags": ["定积分几何应用", "面积"],
+      "tags": [
+        "定积分几何应用",
+        "面积"
+      ],
       "source": "《高等数学》总复习题(26）.doc"
     },
     {
       "external_key": "sc-28",
-      "chapter": "二、单选题（30题）",
+      "chapter": "二、单选题",
       "q_type": "选择题",
       "difficulty": 1,
       "stem_md": "求定积分：$\\int_0^2 e^x\\,dx$",
-      "options": ["A. $\\frac{1}{2}(e^4 - 1)$", "B. $e^2$", "C. $e^2 - 1$", "D. $1$"],
+      "options": [
+        "A. $\\frac{1}{2}(e^4 - 1)$",
+        "B. $e^2$",
+        "C. $e^2 - 1$",
+        "D. $1$"
+      ],
       "answer_md": "C",
       "steps": [
         "$e^x$ 的原函数仍是 $e^x$。",
         "代入上下限：$e^2 - e^0 = e^2 - 1$。"
       ],
-      "tags": ["定积分计算"],
+      "tags": [
+        "定积分计算"
+      ],
       "source": "《高等数学》总复习题(26）.doc"
     },
     {
       "external_key": "sc-29",
-      "chapter": "二、单选题（30题）",
+      "chapter": "二、单选题",
       "q_type": "选择题",
       "difficulty": 2,
       "stem_md": "求定积分：$\\int_0^1 xe^x\\,dx$",
-      "options": ["A. $e$", "B. $1$", "C. $e - 1$", "D. $0$"],
+      "options": [
+        "A. $e$",
+        "B. $1$",
+        "C. $e - 1$",
+        "D. $0$"
+      ],
       "answer_md": "B",
       "steps": [
         "分部积分：$\\int_0^1 x\\,d(e^x) = [xe^x]_0^1 - \\int_0^1 e^x\\,dx$。",
         "$= (e - 0) - (e - 1) = 1$。",
         "【易错提醒】原卷末尾速查串曾误写为 B/C 混排，请以严格推导值 $1$（选 B）为准。"
       ],
-      "tags": ["分部积分", "定积分"],
+      "tags": [
+        "分部积分",
+        "定积分"
+      ],
       "source": "《高等数学》总复习题(26）.doc"
     },
     {
       "external_key": "sc-30",
-      "chapter": "二、单选题（30题）",
+      "chapter": "二、单选题",
       "q_type": "选择题",
       "difficulty": 2,
       "stem_md": "求广义积分：$\\int_1^{+\\infty} \\frac{dx}{x^6}$",
-      "options": ["A. $\\frac{1}{4}$", "B. $\\frac{1}{5}$", "C. $1$", "D. 不存在（发散）"],
+      "options": [
+        "A. $\\frac{1}{4}$",
+        "B. $\\frac{1}{5}$",
+        "C. $1$",
+        "D. 不存在（发散）"
+      ],
       "answer_md": "B",
       "steps": [
         "按无穷限反常积分定义计算：$\\lim_{b\\to +\\infty} \\left[-\\frac{1}{5x^5}\\right]_1^b$。",
         "$= \\lim_{b\\to +\\infty} \\left(-\\frac{1}{5b^5} + \\frac{1}{5}\\right) = \\frac{1}{5}$。"
       ],
-      "tags": ["广义积分", "反常积分"],
+      "tags": [
+        "广义积分",
+        "反常积分"
+      ],
       "source": "《高等数学》总复习题(26）.doc"
     },
     {
       "external_key": "fb-01",
-      "chapter": "三、填空题（14题）",
+      "chapter": "三、填空题",
       "q_type": "填空题",
       "difficulty": 2,
       "stem_md": "若 $(1, -4)$ 是曲线 $y = 2ax^3 - bx^2$ 的拐点，则 $a =$ ________。",
@@ -842,12 +1108,14 @@
         "拐点处二阶导数为 0：$y'' = 12ax - 2b$，代入 $x=1$ 得 $12a - 2b = 0 \\Rightarrow b = 6a$。",
         "联立解得 $2a - 6a = -4 \\Rightarrow -4a = -4 \\Rightarrow a = 1$。"
       ],
-      "tags": ["拐点"],
+      "tags": [
+        "拐点"
+      ],
       "source": "《高等数学》总复习题(26）.doc"
     },
     {
       "external_key": "fb-02",
-      "chapter": "三、填空题（14题）",
+      "chapter": "三、填空题",
       "q_type": "填空题",
       "difficulty": 1,
       "stem_md": "若 $\\int_0^b x^2\\,dx = 9$，则 $b =$ ________。",
@@ -857,12 +1125,14 @@
         "计算积分：$\\left[\\frac{1}{3}x^3\\right]_0^b = \\frac{b^3}{3} = 9$。",
         "解得 $b^3 = 27 \\Rightarrow b = 3$。"
       ],
-      "tags": ["定积分"],
+      "tags": [
+        "定积分"
+      ],
       "source": "《高等数学》总复习题(26）.doc"
     },
     {
       "external_key": "fb-03",
-      "chapter": "三、填空题（14题）",
+      "chapter": "三、填空题",
       "q_type": "填空题",
       "difficulty": 2,
       "stem_md": "$2\\int_{-1}^{2} |x|\\,dx =$ ________。",
@@ -873,12 +1143,14 @@
         "$\\int_{-1}^{0}(-x)\\,dx = \\frac{1}{2}$，$\\int_{0}^{2} x\\,dx = 2$。",
         "原式 $= 2\\left(\\frac{1}{2} + 2\\right) = 5$。"
       ],
-      "tags": ["绝对值定积分"],
+      "tags": [
+        "绝对值定积分"
+      ],
       "source": "《高等数学》总复习题(26）.doc"
     },
     {
       "external_key": "fb-04",
-      "chapter": "三、填空题（14题）",
+      "chapter": "三、填空题",
       "q_type": "填空题",
       "difficulty": 1,
       "stem_md": "$\\lim_{x\\to 1} \\frac{x^2 + 2x - 3}{x^2 - 1} =$ ________。",
@@ -888,12 +1160,14 @@
         "因式分解：$\\frac{(x + 3)(x - 1)}{(x + 1)(x - 1)} = \\frac{x + 3}{x + 1}$。",
         "代入 $x = 1$：$\\frac{4}{2} = 2$。"
       ],
-      "tags": ["极限"],
+      "tags": [
+        "极限"
+      ],
       "source": "《高等数学》总复习题(26）.doc"
     },
     {
       "external_key": "fb-05",
-      "chapter": "三、填空题（14题）",
+      "chapter": "三、填空题",
       "q_type": "填空题",
       "difficulty": 1,
       "stem_md": "$\\int 9\\,dx =$ ________。",
@@ -903,12 +1177,14 @@
         "常数积分公式 $\\int k\\,dx = kx + C$。",
         "【提醒】原卷参考答案简写为 `9`，严谨写法应为 $9x + C$。"
       ],
-      "tags": ["不定积分"],
+      "tags": [
+        "不定积分"
+      ],
       "source": "《高等数学》总复习题(26）.doc"
     },
     {
       "external_key": "fb-06",
-      "chapter": "三、填空题（14题）",
+      "chapter": "三、填空题",
       "q_type": "填空题",
       "difficulty": 2,
       "stem_md": "计算定积分 $\\int_{-1}^{1} (x^7 + 3x^2 + 3)\\,dx$ 的值是 ________。",
@@ -918,12 +1194,14 @@
         "对称区间 $[-1,1]$ 上奇函数 $x^7$ 的积分为 $0$。",
         "偶函数部分乘以 2：$2\\int_0^1 (3x^2 + 3)\\,dx = 2[x^3 + 3x]_0^1 = 2(1 + 3) = 8$。"
       ],
-      "tags": ["奇偶函数定积分"],
+      "tags": [
+        "奇偶函数定积分"
+      ],
       "source": "《高等数学》总复习题(26）.doc"
     },
     {
       "external_key": "fb-07",
-      "chapter": "三、填空题（14题）",
+      "chapter": "三、填空题",
       "q_type": "填空题",
       "difficulty": 2,
       "stem_md": "$\\lim_{x\\to +\\infty} \\frac{x^2}{x + e^x} =$ ________。",
@@ -933,12 +1211,15 @@
         "当 $x \\to +\\infty$ 时，指数函数 $e^x$ 的增长速度远快于任何幂函数 $x^2$。",
         "或连续两次使用洛必达法则：$\\lim_{x\\to+\\infty}\\frac{2x}{1 + e^x} = \\lim_{x\\to+\\infty}\\frac{2}{e^x} = 0$。"
       ],
-      "tags": ["洛必达法则", "增长速度"],
+      "tags": [
+        "洛必达法则",
+        "增长速度"
+      ],
       "source": "《高等数学》总复习题(26）.doc"
     },
     {
       "external_key": "fb-08",
-      "chapter": "三、填空题（14题）",
+      "chapter": "三、填空题",
       "q_type": "填空题",
       "difficulty": 1,
       "stem_md": "函数 $y = \\frac{1}{x - 1}$ 的垂直渐近线为 $x =$ ________。",
@@ -948,12 +1229,14 @@
         "分母为 0 的点 $x = 1$ 处，$\\lim_{x\\to 1} \\frac{1}{x - 1} = \\infty$。",
         "所以垂直渐近线为 $x = 1$。"
       ],
-      "tags": ["渐近线"],
+      "tags": [
+        "渐近线"
+      ],
       "source": "《高等数学》总复习题(26）.doc"
     },
     {
       "external_key": "fb-09",
-      "chapter": "三、填空题（14题）",
+      "chapter": "三、填空题",
       "q_type": "填空题",
       "difficulty": 1,
       "stem_md": "函数 $y = x^2 - 2x + 3$ 的极小值点为 $x =$ ________。",
@@ -963,12 +1246,14 @@
         "求导：$y' = 2x - 2 = 0 \\Rightarrow x = 1$。",
         "二阶导数 $y'' = 2 > 0$，故 $x = 1$ 为极小值点。"
       ],
-      "tags": ["极值点"],
+      "tags": [
+        "极值点"
+      ],
       "source": "《高等数学》总复习题(26）.doc"
     },
     {
       "external_key": "fb-10",
-      "chapter": "三、填空题（14题）",
+      "chapter": "三、填空题",
       "q_type": "填空题",
       "difficulty": 1,
       "stem_md": "若 $f(x) = \\ln(1 + x^2)$，则 $f'(1) =$ ________。",
@@ -978,12 +1263,14 @@
         "求导：$f'(x) = \\frac{2x}{1 + x^2}$。",
         "代入 $x = 1$：$f'(1) = \\frac{2}{2} = 1$。"
       ],
-      "tags": ["复合函数求导"],
+      "tags": [
+        "复合函数求导"
+      ],
       "source": "《高等数学》总复习题(26）.doc"
     },
     {
       "external_key": "fb-11",
-      "chapter": "三、填空题（14题）",
+      "chapter": "三、填空题",
       "q_type": "填空题",
       "difficulty": 1,
       "stem_md": "函数 $y = x^3 - 2x + 1$，则 $f''(1) =$ ________。",
@@ -993,12 +1280,14 @@
         "一阶导数 $y' = 3x^2 - 2$。",
         "二阶导数 $y'' = 6x$，代入 $x = 1$ 得 $6$。"
       ],
-      "tags": ["二阶导数"],
+      "tags": [
+        "二阶导数"
+      ],
       "source": "《高等数学》总复习题(26）.doc"
     },
     {
       "external_key": "fb-12",
-      "chapter": "三、填空题（14题）",
+      "chapter": "三、填空题",
       "q_type": "填空题",
       "difficulty": 1,
       "stem_md": "设 $f(x) = \\begin{cases} 2x + 3, & x \\le 1 \\\\ x^2 + 1, & x > 1 \\end{cases}$，则 $f(1) =$ ________。",
@@ -1008,12 +1297,14 @@
         "因为 $x = 1$ 满足第一段条件 $x \\le 1$，所以代入 $2x + 3$。",
         "$f(1) = 2(1) + 3 = 5$。"
       ],
-      "tags": ["分段函数"],
+      "tags": [
+        "分段函数"
+      ],
       "source": "《高等数学》总复习题(26）.doc"
     },
     {
       "external_key": "fb-13",
-      "chapter": "三、填空题（14题）",
+      "chapter": "三、填空题",
       "q_type": "填空题",
       "difficulty": 1,
       "stem_md": "极限 $\\lim_{n\\to\\infty} \\left(4 + \\frac{1}{n + 3}\\right) =$ ________。",
@@ -1023,12 +1314,14 @@
         "当 $n \\to \\infty$ 时，$\\frac{1}{n + 3} \\to 0$。",
         "原式 $= 4 + 0 = 4$。"
       ],
-      "tags": ["数列极限"],
+      "tags": [
+        "数列极限"
+      ],
       "source": "《高等数学》总复习题(26）.doc"
     },
     {
       "external_key": "fb-14",
-      "chapter": "三、填空题（14题）",
+      "chapter": "三、填空题",
       "q_type": "填空题",
       "difficulty": 2,
       "stem_md": "若 $f(x) = \\begin{cases} ax + 2, & x < 1 \\\\ 2x^2 + 3, & x \\ge 1 \\end{cases}$ 在点 $x = 1$ 处连续，则 $a =$ ________。",
@@ -1039,27 +1332,36 @@
         "左极限 $\\lim_{x\\to 1^-}(ax + 2) = a + 2$；右极限及函数值 $f(1) = 2(1)^2 + 3 = 5$。",
         "解方程 $a + 2 = 5$ 得 $a = 3$。"
       ],
-      "tags": ["分段函数连续性"],
+      "tags": [
+        "分段函数连续性"
+      ],
       "source": "《高等数学》总复习题(26）.doc"
     },
     {
       "external_key": "mc-01",
-      "chapter": "四、多选题（17题）",
+      "chapter": "四、多选题",
       "q_type": "多选题",
       "difficulty": 1,
       "stem_md": "定积分 $\\int_0^1 (2x - 3)\\,dx$ 计算错误的是（ ）。",
-      "options": ["A. $-1$", "B. $-2$", "C. $0$", "D. $3$"],
+      "options": [
+        "A. $-1$",
+        "B. $-2$",
+        "C. $0$",
+        "D. $3$"
+      ],
       "answer_md": "ACD",
       "steps": [
         "先正确计算定积分：$\\int_0^1 (2x - 3)\\,dx = [x^2 - 3x]_0^1 = 1 - 3 = -2$。",
         "题目问的是**计算错误的是**，所以除了 B（$-2$）以外的 A、C、D 都错。"
       ],
-      "tags": ["定积分计算"],
+      "tags": [
+        "定积分计算"
+      ],
       "source": "《高等数学》总复习题(26）.doc"
     },
     {
       "external_key": "mc-02",
-      "chapter": "四、多选题（17题）",
+      "chapter": "四、多选题",
       "q_type": "多选题",
       "difficulty": 2,
       "stem_md": "下列**不是**函数 $f(x) = x^3 - 3x$ 增区间的为（ ）。",
@@ -1075,12 +1377,14 @@
         "增区间为 $f'(x) > 0$，即 $(-\\infty, -1)$ 和 $(1, +\\infty)$（选项 A 表达了增区间集合）。",
         "B、C、D 都包含了减区间 $(-1, 1)$，因此都不是增区间。"
       ],
-      "tags": ["单调区间"],
+      "tags": [
+        "单调区间"
+      ],
       "source": "《高等数学》总复习题(26）.doc"
     },
     {
       "external_key": "mc-03",
-      "chapter": "四、多选题（17题）",
+      "chapter": "四、多选题",
       "q_type": "多选题",
       "difficulty": 1,
       "stem_md": "下列积分公式正确的是（ ）。",
@@ -1095,12 +1399,14 @@
         "D 错误：因为 $(\\sin x)' = \\cos x$，所以 $\\int \\cos x\\,dx = \\sin x + C$（没有负号）。",
         "A、B、C 全部正确。"
       ],
-      "tags": ["基本积分公式"],
+      "tags": [
+        "基本积分公式"
+      ],
       "source": "《高等数学》总复习题(26）.doc"
     },
     {
       "external_key": "mc-04",
-      "chapter": "四、多选题（17题）",
+      "chapter": "四、多选题",
       "q_type": "多选题",
       "difficulty": 1,
       "stem_md": "关于不定积分的定义，下列说法正确的是（ ）。",
@@ -1115,12 +1421,14 @@
         "C 错误：$\\int F'(x)\\,dx = F(x) + C$，少了任意常数 $+C$ 且符号错写为 $f(x)$。",
         "A、B、D 均符合不定积分定义。"
       ],
-      "tags": ["不定积分定义"],
+      "tags": [
+        "不定积分定义"
+      ],
       "source": "《高等数学》总复习题(26）.doc"
     },
     {
       "external_key": "mc-05",
-      "chapter": "四、多选题（17题）",
+      "chapter": "四、多选题",
       "q_type": "多选题",
       "difficulty": 1,
       "stem_md": "下列正确的是（ ）。",
@@ -1135,42 +1443,58 @@
         "D 错误：因为 $d(\\cos x) = -\\sin x\\,dx$，少了一个负号。",
         "A、B、C 求微分后均与左侧一致。"
       ],
-      "tags": ["凑微分"],
+      "tags": [
+        "凑微分"
+      ],
       "source": "《高等数学》总复习题(26）.doc"
     },
     {
       "external_key": "mc-06",
-      "chapter": "四、多选题（17题）",
+      "chapter": "四、多选题",
       "q_type": "多选题",
       "difficulty": 1,
       "stem_md": "以下选项**不是**广义积分 $\\int_{-\\infty}^{0} e^x\\,dx$ 的值有（ ）。",
-      "options": ["A. $0$", "B. $2$", "C. $1$", "D. $3$"],
+      "options": [
+        "A. $0$",
+        "B. $2$",
+        "C. $1$",
+        "D. $3$"
+      ],
       "answer_md": "ABD",
       "steps": [
         "计算：$\\lim_{a\\to -\\infty} [e^x]_a^0 = e^0 - \\lim_{a\\to-\\infty} e^a = 1 - 0 = 1$。",
         "题目问**不是**该积分的值，故选 A、B、D。"
       ],
-      "tags": ["广义积分"],
+      "tags": [
+        "广义积分"
+      ],
       "source": "《高等数学》总复习题(26）.doc"
     },
     {
       "external_key": "mc-07",
-      "chapter": "四、多选题（17题）",
+      "chapter": "四、多选题",
       "q_type": "多选题",
       "difficulty": 2,
       "stem_md": "以下选项**不是**定积分 $\\int_0^{\\pi} \\cos 2x\\,dx$ 的值有（ ）。",
-      "options": ["A. $0$", "B. $\\frac{1}{4}$", "C. $\\frac{1}{2}$", "D. $1$"],
+      "options": [
+        "A. $0$",
+        "B. $\\frac{1}{4}$",
+        "C. $\\frac{1}{2}$",
+        "D. $1$"
+      ],
       "answer_md": "BCD",
       "steps": [
         "计算：$\\left[\\frac{1}{2}\\sin 2x\\right]_0^{\\pi} = \\frac{1}{2}(\\sin 2\\pi - \\sin 0) = 0$。",
         "题目问**不是**该积分的值，故选 B、C、D。"
       ],
-      "tags": ["定积分计算"],
+      "tags": [
+        "定积分计算"
+      ],
       "source": "《高等数学》总复习题(26）.doc"
     },
     {
       "external_key": "mc-08",
-      "chapter": "四、多选题（17题）",
+      "chapter": "四、多选题",
       "q_type": "多选题",
       "difficulty": 1,
       "stem_md": "已知 $\\int_1^3 f(x)\\,dx = 5$，$\\int_1^3 g(x)\\,dx = 2$，则下列计算正确的有（ ）。",
@@ -1185,12 +1509,14 @@
         "线性性质：A = $2\\times 5 + 3\\times 2 = 16$（√）；C = $5 - 2 = 3$（√）。",
         "上下限交换变号：B = $-5$（√）；D 应为 $-2$（×）。"
       ],
-      "tags": ["定积分性质"],
+      "tags": [
+        "定积分性质"
+      ],
       "source": "《高等数学》总复习题(26）.doc"
     },
     {
       "external_key": "mc-09",
-      "chapter": "四、多选题（17题）",
+      "chapter": "四、多选题",
       "q_type": "多选题",
       "difficulty": 2,
       "stem_md": "求由曲线 $y = 2x$ 和 $y = x^2$ 所围成区域的面积，**错误**的积分表达式是（ ）。",
@@ -1206,12 +1532,14 @@
         "在 $[0, 2]$ 上 $2x \\ge x^2$，所以正确面积式为 $\\int_0^2 (2x - x^2)\\,dx$（选项 B）。",
         "题目问**错误**的表达式，故选 A、C、D。"
       ],
-      "tags": ["定积分求面积"],
+      "tags": [
+        "定积分求面积"
+      ],
       "source": "《高等数学》总复习题(26）.doc"
     },
     {
       "external_key": "mc-10",
-      "chapter": "四、多选题（17题）",
+      "chapter": "四、多选题",
       "q_type": "多选题",
       "difficulty": 2,
       "stem_md": "关于曲线 $y = x^3$，下列说法正确的是（ ）。",
@@ -1227,41 +1555,59 @@
         "在 $(-\\infty, 0)$ 上 $y'' < 0$（凸）；在 $(0, +\\infty)$ 上 $y'' > 0$（凹）。",
         "凹凸性在 $x = 0$ 处改变，故 $(0, 0)$ 是拐点。"
       ],
-      "tags": ["凹凸性", "拐点"],
+      "tags": [
+        "凹凸性",
+        "拐点"
+      ],
       "source": "《高等数学》总复习题(26）.doc"
     },
     {
       "external_key": "mc-11",
-      "chapter": "四、多选题（17题）",
+      "chapter": "四、多选题",
       "q_type": "多选题",
       "difficulty": 1,
       "stem_md": "函数可能在哪些地方取得最值（ ）。",
-      "options": ["A. 驻点", "B. 导数不存在的点", "C. 函数的端点", "D. 无定义的点"],
+      "options": [
+        "A. 驻点",
+        "B. 导数不存在的点",
+        "C. 函数的端点",
+        "D. 无定义的点"
+      ],
       "answer_md": "ABC",
       "steps": [
         "闭区间上连续函数的最值只可能出现在：**驻点**、**不可导点（导数不存在）**、**区间端点**。",
         "无定义的点没有函数值，不可能取得最值。"
       ],
-      "tags": ["最值"],
+      "tags": [
+        "最值"
+      ],
       "source": "《高等数学》总复习题(26）.doc"
     },
     {
       "external_key": "mc-12",
-      "chapter": "四、多选题（17题）",
+      "chapter": "四、多选题",
       "q_type": "多选题",
       "difficulty": 1,
       "stem_md": "函数 $y = e^x$ 在点 $(1, e)$ 处，下列说法正确的是（ ）。",
-      "options": ["A. 无切线", "B. 有定义", "C. 可导", "D. 连续"],
+      "options": [
+        "A. 无切线",
+        "B. 有定义",
+        "C. 可导",
+        "D. 连续"
+      ],
       "answer_md": "BCD",
       "steps": [
         "$y = e^x$ 在整个实数域上有定义、连续、可导（导数 $y' = e^x$，在 $x=1$ 处斜率为 $e$），因此有切线，A 错误。"
       ],
-      "tags": ["指数函数", "可导性"],
+      "tags": [
+        "指数函数",
+        "可导性"
+      ],
       "source": "《高等数学》总复习题(26）.doc"
     },
     {
       "external_key": "mc-13",
-      "chapter": "四、多选题（17题）",
+      "chapter": "四、多选题",
       "q_type": "多选题",
       "difficulty": 1,
       "stem_md": "若函数 $y = \\sin x$，则下列说法正确的是（ ）。",
@@ -1276,12 +1622,14 @@
         "逐阶求导：$y' = \\cos x$，$y'' = -\\sin x$，$y''' = -\\cos x$。",
         "所以 A、C、D 正确，B 错误。"
       ],
-      "tags": ["高阶导数"],
+      "tags": [
+        "高阶导数"
+      ],
       "source": "《高等数学》总复习题(26）.doc"
     },
     {
       "external_key": "mc-14",
-      "chapter": "四、多选题（17题）",
+      "chapter": "四、多选题",
       "q_type": "多选题",
       "difficulty": 1,
       "stem_md": "下列等式成立的是（ ）。",
@@ -1296,12 +1644,14 @@
         "B 错误：因为 $(\\sqrt{x})' = \\frac{1}{2\\sqrt{x}}$，少了系数 $\\frac{1}{2}$。",
         "A、C、D 均正确。"
       ],
-      "tags": ["微分公式"],
+      "tags": [
+        "微分公式"
+      ],
       "source": "《高等数学》总复习题(26）.doc"
     },
     {
       "external_key": "mc-15",
-      "chapter": "四、多选题（17题）",
+      "chapter": "四、多选题",
       "q_type": "多选题",
       "difficulty": 2,
       "stem_md": "下列函数是初等函数的有（ ）。",
@@ -1316,12 +1666,14 @@
         "初等函数是由基本初等函数经过有限次四则运算和复合得到、并可用**一个式子**表示的函数。",
         "A 是分段函数，一般不是初等函数；B、C、D 均为初等函数。"
       ],
-      "tags": ["初等函数"],
+      "tags": [
+        "初等函数"
+      ],
       "source": "《高等数学》总复习题(26）.doc"
     },
     {
       "external_key": "mc-16",
-      "chapter": "四、多选题（17题）",
+      "chapter": "四、多选题",
       "q_type": "多选题",
       "difficulty": 1,
       "stem_md": "已知 $\\lim_{x\\to\\infty} f(x) = 5$，则下列结论正确的有（ ）。",
@@ -1335,127 +1687,136 @@
       "steps": [
         "无穷远处的极限存在且等于 $5$，当且仅当正无穷与负无穷两侧极限都存在且都等于 $5$。"
       ],
-      "tags": ["极限概念"],
+      "tags": [
+        "极限概念"
+      ],
       "source": "《高等数学》总复习题(26）.doc"
     },
     {
       "external_key": "mc-17",
-      "chapter": "四、多选题（17题）",
+      "chapter": "四、多选题",
       "q_type": "多选题",
       "difficulty": 1,
       "stem_md": "函数 $y = \\frac{x - 2}{(x^2 - 9)(x + 1)}$ 的间断点有（ ）。",
-      "options": ["A. $x = 2$", "B. $x = -1$", "C. $x = -3$", "D. $x = 3$"],
+      "options": [
+        "A. $x = 2$",
+        "B. $x = -1$",
+        "C. $x = -3$",
+        "D. $x = 3$"
+      ],
       "answer_md": "BCD",
       "steps": [
         "分式函数在分母为 0 处无定义，即为间断点。",
         "令 $(x^2 - 9)(x + 1) = (x - 3)(x + 3)(x + 1) = 0$，得间断点 $x = -3, -1, 3$。"
       ],
-      "tags": ["间断点"],
+      "tags": [
+        "间断点"
+      ],
       "source": "《高等数学》总复习题(26）.doc"
     }
   ],
   "flashcards": [
     {
       "external_key": "fc-01",
-      "chapter": "一、判断题（20题）",
+      "chapter": "核心公式",
       "front_md": "函数在某点 $x_0$ 连续的三要素",
       "back_md": "1. $f(x_0)$ 有定义\n2. $\\lim_{x\\to x_0} f(x)$ 存在\n3. $\\lim_{x\\to x_0} f(x) = f(x_0)$",
       "tips_md": "缺第 3 条只能算可去间断点，不连续！"
     },
     {
       "external_key": "fc-02",
-      "chapter": "二、单选题（30题）",
+      "chapter": "核心公式",
       "front_md": "两个重要极限",
       "back_md": "$$\\lim_{x\\to 0}\\frac{\\sin x}{x} = 1$$\n$$\\lim_{x\\to\\infty}\\left(1 + \\frac{1}{x}\\right)^x = e$$",
       "tips_md": "变体：$\\lim_{x\\to\\infty}\\left(1 + \\frac{k}{x}\\right)^x = e^k$"
     },
     {
       "external_key": "fc-03",
-      "chapter": "二、单选题（30题）",
+      "chapter": "核心公式",
       "front_md": "$x \\to 0$ 时常用等价无穷小替换",
       "back_md": "$\\sin x \\sim x$，$\\tan x \\sim x$，$e^x - 1 \\sim x$，$\\ln(1+x) \\sim x$，$1 - \\cos x \\sim \\frac{1}{2}x^2$",
       "tips_md": "只能用于乘除因子替换，加减项谨慎！"
     },
     {
       "external_key": "fc-04",
-      "chapter": "二、单选题（30题）",
+      "chapter": "核心公式",
       "front_md": "乘积与商的求导法则",
       "back_md": "$$(uv)' = u'v + uv'$$\n$$\\left(\\frac{u}{v}\\right)' = \\frac{u'v - uv'}{v^2}$$",
       "tips_md": "千万别写成 $(uv)' = u'v'$！"
     },
     {
       "external_key": "fc-05",
-      "chapter": "二、单选题（30题）",
+      "chapter": "核心公式",
       "front_md": "参数方程一阶求导公式",
       "back_md": "$$\\frac{dy}{dx} = \\frac{y'(t)}{x'(t)}$$",
       "tips_md": "分子是 $y$ 对 $t$ 求导，分母是 $x$ 对 $t$ 求导"
     },
     {
       "external_key": "fc-06",
-      "chapter": "二、单选题（30题）",
+      "chapter": "核心公式",
       "front_md": "微分定义",
       "back_md": "$$dy = f'(x)\\,dx$$",
       "tips_md": "选择题看到没有 $dx$ 的选项直接排除！"
     },
     {
       "external_key": "fc-07",
-      "chapter": "二、单选题（30题）",
+      "chapter": "核心公式",
       "front_md": "单调性、凹凸性与拐点判定",
       "back_md": "- $f'(x) > 0$ 单调增，$f'(x) < 0$ 单调减\n- $f''(x) > 0$ 凹，$f''(x) < 0$ 凸\n- $f''(x)$ 变号的点为拐点",
       "tips_md": "驻点 $f'(x)=0$ 不一定是极值点（反例：$y=x^3$）"
     },
     {
       "external_key": "fc-08",
-      "chapter": "二、单选题（30题）",
+      "chapter": "核心公式",
       "front_md": "高频基本积分公式（必背）",
       "back_md": "$$\\int x^n dx = \\frac{x^{n+1}}{n+1}+C,\\quad \\int \\frac{1}{x}dx = \\ln|x|+C$$\n$$\\int a^x dx = \\frac{a^x}{\\ln a}+C,\\quad \\int \\frac{1}{\\sqrt{1-x^2}}dx = \\arcsin x + C$$",
       "tips_md": "不定积分一定别忘了 $+C$！"
     },
     {
       "external_key": "fc-09",
-      "chapter": "二、单选题（30题）",
+      "chapter": "核心公式",
       "front_md": "三角函数求导与积分符号口诀",
       "back_md": "- $(\\sin x)' = \\cos x$, $\\int \\sin x dx = -\\cos x + C$\n- $(\\cos x)' = -\\sin x$, $\\int \\cos x dx = \\sin x + C$\n- $(\\tan x)' = \\sec^2 x$, $\\int \\sec^2 x dx = \\tan x + C$",
       "tips_md": "求导看 co- 出负号，积分反过来！"
     },
     {
       "external_key": "fc-10",
-      "chapter": "二、单选题（30题）",
+      "chapter": "核心公式",
       "front_md": "分部积分公式",
       "back_md": "$$\\int u\\,dv = uv - \\int v\\,du$$",
       "tips_md": "反（反三角）对（对数）幂（幂函数）指（指数）三（三角），靠后的先凑进 $dv$！"
     },
     {
       "external_key": "fc-11",
-      "chapter": "一、判断题（20题）",
+      "chapter": "核心公式",
       "front_md": "牛顿-莱布尼茨公式与交换上下限",
       "back_md": "$$\\int_a^b f(x)\\,dx = F(b) - F(a)$$\n$$\\int_a^b f(x)\\,dx = -\\int_b^a f(x)\\,dx$$",
       "tips_md": "注意是原函数 $F$ 相减，不是 $f$！"
     },
     {
       "external_key": "fc-12",
-      "chapter": "三、填空题（14题）",
+      "chapter": "核心公式",
       "front_md": "对称区间奇偶函数定积分技巧",
       "back_md": "- 奇函数：$\\int_{-a}^a f(x)\\,dx = 0$\n- 偶函数：$\\int_{-a}^a f(x)\\,dx = 2\\int_0^a f(x)\\,dx$",
       "tips_md": "看到区间 $[-a, a]$ 先看奇偶性，能省一半计算量！"
     },
     {
       "external_key": "fc-13",
-      "chapter": "二、单选题（30题）",
+      "chapter": "核心公式",
       "front_md": "无穷限广义积分 $p$-积分结论",
       "back_md": "$$\\int_1^{+\\infty} \\frac{dx}{x^p} = \\begin{cases} \\frac{1}{p-1}, & p > 1 \\text{（收敛）} \\\\ +\\infty, & p \\le 1 \\text{（发散）} \\end{cases}$$",
       "tips_md": "如 $\\int_1^{+\\infty} \\frac{dx}{x^6} = \\frac{1}{5}$"
     },
     {
       "external_key": "fc-14",
-      "chapter": "二、单选题（30题）",
+      "chapter": "核心公式",
       "front_md": "水平与垂直渐近线求法",
       "back_md": "- 水平：$\\lim_{x\\to\\infty} f(x) = b \\Rightarrow y = b$\n- 垂直：$\\lim_{x\\to a} f(x) = \\infty \\Rightarrow x = a$",
       "tips_md": "分式函数分母为 0 的点优先检查垂直渐近线"
     },
     {
       "external_key": "fc-15",
-      "chapter": "四、多选题（17题）",
+      "chapter": "核心公式",
       "front_md": "闭区间最值的候选点",
       "back_md": "驻点（$f'(x)=0$）+ 导数不存在的点 + 区间端点",
       "tips_md": "把所有候选点的 $f(x)$ 值算出来比大小即可"

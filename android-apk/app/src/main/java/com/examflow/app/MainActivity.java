@@ -9,6 +9,7 @@ import android.provider.MediaStore;
 import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
+import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
@@ -21,17 +22,24 @@ import com.google.mlkit.vision.common.InputImage;
 import com.google.mlkit.vision.text.TextRecognition;
 import com.google.mlkit.vision.text.TextRecognizer;
 import com.google.mlkit.vision.text.chinese.ChineseTextRecognizerOptions;
+import java.io.ByteArrayOutputStream;
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.nio.charset.StandardCharsets;
 import org.json.JSONObject;
 
 /**
- * ExamFlow 离线期末复习 APK 主入口：
- * - 通过内置 WebView 加载 assets/index.html（100% 离线可用，进度保存在 localStorage）
- * - 集成 Google ML Kit 中文离线 OCR 供「📷 拍题精准定位」使用（零 API Key、照片不上传云端）
+ * ExamFlow v1.4.0 离线期末复习 APK 主入口：
+ * - WebView 加载 assets/index.html（100% 离线可用，含离线 KaTeX 与猫娘挂宠）
+ * - Google ML Kit 中文离线 OCR 供「📷 拍题精准定位」使用
+ * - 外链交由系统浏览器打开（#14），不顶掉 App 页面
+ * - 返回键优先关闭 JS 弹窗/分屏草稿/模拟考确认（#17）
+ * - ExamFlowStore 原生 filesDir JSON 快照防清缓存/localStorage 丢失（#18）
  */
 public class MainActivity extends AppCompatActivity {
+    private static final String SNAPSHOT_FILE = "examflow_db.json";
+
     private WebView webView;
     private ValueCallback<Uri[]> filePathCallback;
     private Uri pendingCameraUri;
@@ -97,7 +105,38 @@ public class MainActivity extends AppCompatActivity {
 
         webView.addJavascriptInterface(new OcrBridge(), "ExamFlowOCR");
         webView.addJavascriptInterface(new NativeBridge(), "ExamFlowNative");
-        webView.setWebViewClient(new WebViewClient());
+        webView.addJavascriptInterface(new StoreBridge(), "ExamFlowStore");
+
+        // #14 外链交由系统浏览器打开，不顶掉 App 页面
+        webView.setWebViewClient(new WebViewClient() {
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                return handleExternalUri(request != null ? request.getUrl() : null);
+            }
+
+            @Override
+            @SuppressWarnings("deprecation")
+            public boolean shouldOverrideUrlLoading(WebView view, String url) {
+                return handleExternalUri(url != null ? Uri.parse(url) : null);
+            }
+
+            private boolean handleExternalUri(Uri uri) {
+                if (uri == null) return false;
+                String scheme = uri.getScheme();
+                if ("http".equalsIgnoreCase(scheme) || "https".equalsIgnoreCase(scheme)) {
+                    try {
+                        Intent intent = new Intent(Intent.ACTION_VIEW, uri);
+                        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                        startActivity(intent);
+                    } catch (Exception ignored) {
+                        // 无可用浏览器时静默忽略
+                    }
+                    return true;
+                }
+                return false;
+            }
+        });
+
         webView.setWebChromeClient(new WebChromeClient() {
             @Override
             public boolean onShowFileChooser(
@@ -144,6 +183,7 @@ public class MainActivity extends AppCompatActivity {
         try {
             File dir = new File(getCacheDir(), "ocr");
             if (!dir.exists()) {
+                //noinspection ResultOfMethodCallIgnored
                 dir.mkdirs();
             }
             pendingCameraFile = new File(dir, "capture_" + System.currentTimeMillis() + ".jpg");
@@ -168,9 +208,7 @@ public class MainActivity extends AppCompatActivity {
             textRecognizer.process(image)
                     .addOnSuccessListener(visionText -> {
                         String text = visionText.getText() == null ? "" : visionText.getText().trim();
-                        if (isCameraTemp) {
-                            cleanupCameraFile();
-                        }
+                        if (isCameraTemp) cleanupCameraFile();
                         if (text.isEmpty()) {
                             emitOcrResult("", "未识别到清晰文字，请尽量拍正并靠近题干重试");
                         } else {
@@ -178,15 +216,11 @@ public class MainActivity extends AppCompatActivity {
                         }
                     })
                     .addOnFailureListener(e -> {
-                        if (isCameraTemp) {
-                            cleanupCameraFile();
-                        }
+                        if (isCameraTemp) cleanupCameraFile();
                         emitOcrResult("", "识别失败：" + e.getMessage());
                     });
         } catch (Exception e) {
-            if (isCameraTemp) {
-                cleanupCameraFile();
-            }
+            if (isCameraTemp) cleanupCameraFile();
             emitOcrResult("", "读取图片失败：" + e.getMessage());
         }
     }
@@ -239,6 +273,7 @@ public class MainActivity extends AppCompatActivity {
                             : filename.replaceAll("[^a-zA-Z0-9._-]", "_");
                     File dir = new File(getCacheDir(), "backups");
                     if (!dir.exists()) {
+                        //noinspection ResultOfMethodCallIgnored
                         dir.mkdirs();
                     }
                     File outFile = new File(dir, safeName);
@@ -263,10 +298,64 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
+    // #18 原生 filesDir JSON 快照存储（防清缓存/localStorage 丢失）
+    private class StoreBridge {
+        @JavascriptInterface
+        public String loadDbJson() {
+            File file = new File(getFilesDir(), SNAPSHOT_FILE);
+            if (!file.exists()) return "";
+            try (FileInputStream fis = new FileInputStream(file);
+                 ByteArrayOutputStream bos = new ByteArrayOutputStream()) {
+                byte[] buf = new byte[8192];
+                int len;
+                while ((len = fis.read(buf)) != -1) {
+                    bos.write(buf, 0, len);
+                }
+                return bos.toString(StandardCharsets.UTF_8.name());
+            } catch (Exception e) {
+                return "";
+            }
+        }
+
+        @JavascriptInterface
+        public boolean saveDbJson(String jsonText) {
+            if (jsonText == null || jsonText.isEmpty()) return false;
+            try {
+                File tmp = new File(getFilesDir(), SNAPSHOT_FILE + ".tmp");
+                File target = new File(getFilesDir(), SNAPSHOT_FILE);
+                try (FileOutputStream fos = new FileOutputStream(tmp)) {
+                    fos.write(jsonText.getBytes(StandardCharsets.UTF_8));
+                    fos.flush();
+                }
+                if (target.exists()) {
+                    //noinspection ResultOfMethodCallIgnored
+                    target.delete();
+                }
+                return tmp.renameTo(target);
+            } catch (Exception e) {
+                return false;
+            }
+        }
+    }
+
+    // #17 返回键优先逐层关闭 JS 弹层/分屏草稿/模拟考确认
     @Override
+    @SuppressWarnings("deprecation")
     public void onBackPressed() {
-        if (webView != null && webView.canGoBack()) {
-            webView.goBack();
+        if (webView != null) {
+            webView.evaluateJavascript(
+                    "window.__handleAndroidBack ? window.__handleAndroidBack() : false",
+                    result -> {
+                        if ("true".equals(result)) {
+                            return;
+                        }
+                        if (webView.canGoBack()) {
+                            webView.goBack();
+                        } else {
+                            MainActivity.super.onBackPressed();
+                        }
+                    }
+            );
         } else {
             super.onBackPressed();
         }

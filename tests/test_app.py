@@ -124,6 +124,11 @@ class TestExamFlow(unittest.TestCase):
 
     def test_v13_assets_and_katex_sync_loading(self) -> None:
         html = (BASE_DIR / "static" / "index.html").read_text(encoding="utf-8")
+        app_js = (BASE_DIR / "static" / "app.js").read_text(encoding="utf-8")
+        manifest = (BASE_DIR / "android-apk" / "app" / "src" / "main" / "AndroidManifest.xml").read_text(encoding="utf-8")
+        gradle = (BASE_DIR / "android-apk" / "app" / "build.gradle.kts").read_text(encoding="utf-8")
+        main_java = (BASE_DIR / "android-apk" / "app" / "src" / "main" / "java" / "com" / "examflow" / "app" / "MainActivity.java").read_text(encoding="utf-8")
+
         self.assertIn('data-theme="macaron"', html)
         self.assertNotIn('defer src="https://cdn.jsdelivr.net/npm/katex', html)
         self.assertNotIn("<select ", html)
@@ -132,6 +137,19 @@ class TestExamFlow(unittest.TestCase):
         self.assertTrue((BASE_DIR / "static" / "assets" / "audio" / "Ya2.mp3").is_file())
         self.assertIn("split-pad-overlay", html)
         self.assertIn("mainPadZoomReset", html)
+        self.assertIn("mainPadDelPage", html)
+
+        # v1.4.0 核心回归断言
+        self.assertIn("function localDay(", app_js)
+        self.assertIn("function fnv1aHash(", app_js)
+        self.assertIn("function openPadIdb(", app_js)
+        self.assertIn("esc(state.gradedResult.message)", app_js)
+        self.assertIn("window.__handleAndroidBack", app_js)
+        self.assertIn("recordObjectiveResult", app_js)
+        self.assertNotIn("android.permission.INTERNET", manifest)
+        self.assertIn('arm64-v8a', gradle)
+        self.assertIn("shouldOverrideUrlLoading", main_java)
+        self.assertIn("ExamFlowStore", main_java)
 
 
 if __name__ == "__main__":
