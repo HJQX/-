@@ -1,7 +1,8 @@
-const APP_VERSION = "v1.3.0";
+const APP_VERSION = "v1.3.1";
 const GH_REPO_URL = "https://github.com/HJQX/ExamFlow";
 const STORAGE_KEY = "examflow_offline_db_v1";
 const PREFS_KEY = "examflow_settings_v1";
+const LAST_Q_KEY = "examflow_last_q_v1";
 const MASCOT_PREF_KEY = "examflow_mascot_pref_v1";
 const MASCOT_IMG_KEY = "examflow_mascot_custom_img";
 
@@ -677,7 +678,15 @@ async function loadPractice({ autoFallback = false } = {}) {
     }
 
     state.practiceQuestions = getPrefs().shuffleDefault ? [...fetched].sort(() => Math.random() - 0.5) : fetched;
-    if (state.practiceIndex >= state.practiceQuestions.length) state.practiceIndex = 0;
+    // 记住上次刷到的题号：首次进入「全部题目」时自动续上
+    if (autoFallback && !q && !state.practiceChapter && !state.practiceType && state.practiceMode === "all" && sid) {
+      const lastMap = JSON.parse(localStorage.getItem(LAST_Q_KEY) || "{}");
+      const lastId = lastMap[String(sid)];
+      const foundIdx = lastId ? state.practiceQuestions.findIndex((item) => item.id === lastId) : -1;
+      state.practiceIndex = foundIdx >= 0 ? foundIdx : 0;
+    } else if (state.practiceIndex >= state.practiceQuestions.length) {
+      state.practiceIndex = 0;
+    }
     resetQuestionUIState();
     renderPracticeCard();
   } catch (err) {
@@ -708,6 +717,13 @@ function renderPracticeCard() {
   }
 
   const q = list[state.practiceIndex];
+  if (state.subjectId) {
+    try {
+      const lastMap = JSON.parse(localStorage.getItem(LAST_Q_KEY) || "{}");
+      lastMap[String(state.subjectId)] = q.id;
+      localStorage.setItem(LAST_Q_KEY, JSON.stringify(lastMap));
+    } catch { /* ignore */ }
+  }
   const srs = q.srs || {};
   const diffText = q.difficulty === 1 ? "基础" : q.difficulty === 3 ? "拔高" : "重点";
   const isChoice = (q.options || []).length > 0;
@@ -810,7 +826,27 @@ function renderPracticeCard() {
     };
   });
 
-  $("#btnOpenPad").onclick = () => { $("#padDrawer").hidden = false; drawerPad?.resize(); };
+  $("#btnOpenPad").onclick = () => openSplitPad(q);
+
+  // 刷题卡片左右滑动切题（避开输入框/按钮）
+  const cardEl = $("#activeQuestionCard");
+  if (cardEl) {
+    let sx = 0, sy = 0;
+    cardEl.addEventListener("touchstart", (e) => {
+      if (e.touches.length !== 1 || e.target.closest("button, textarea, input")) { sx = 0; return; }
+      sx = e.touches[0].clientX; sy = e.touches[0].clientY;
+    }, { passive: true });
+    cardEl.addEventListener("touchend", (e) => {
+      if (!sx || !e.changedTouches.length) return;
+      const dx = e.changedTouches[0].clientX - sx;
+      const dy = e.changedTouches[0].clientY - sy;
+      sx = 0;
+      if (Math.abs(dx) > 72 && Math.abs(dx) > Math.abs(dy) * 1.6) {
+        if (dx < 0 && state.practiceIndex < list.length - 1) { state.practiceIndex += 1; resetQuestionUIState(); renderPracticeCard(); }
+        else if (dx > 0 && state.practiceIndex > 0) { state.practiceIndex -= 1; resetQuestionUIState(); renderPracticeCard(); }
+      }
+    }, { passive: true });
+  }
 
   $$("[data-opt-key]").forEach((btn) => {
     btn.onclick = async () => {
@@ -1029,7 +1065,7 @@ async function startMockExam() {
     </div>
   `;
   renderMath(box);
-  $("#mockOpenPad").onclick = () => { $("#padDrawer").hidden = false; drawerPad?.resize(); };
+  $("#mockOpenPad").onclick = () => openSplitPad(state.mock.questions[0] || null);
   state.mock.timerId = setInterval(() => {
     state.mock.secondsLeft = Math.max(0, state.mock.secondsLeft - 1);
     const clk = $("#mockClock"); if (clk) clk.textContent = fmtClock(state.mock.secondsLeft);
@@ -1064,24 +1100,64 @@ async function submitMockExam() {
   $("#btnMockMistakes").onclick = () => switchView("mistakes");
 }
 
-/* ---------------- 多页 & 可加长手写草稿板 ---------------- */
-function createScratchpad(canvasEl, { multiPage = false } = {}) {
+/* ---------------- 多页 / 双指缩放（单指画笔）/ 自动保存手写草稿板 ---------------- */
+function openSplitPad(q) {
+  const activeQ = q || state.practiceQuestions[state.practiceIndex] || null;
+  if (activeQ) {
+    $("#splitQMeta").textContent = `${activeQ.q_type} · 第 ${state.practiceIndex + 1} 题`;
+    const optsHtml = (activeQ.options || []).length
+      ? `<div class="split-q-opts">${activeQ.options.map((o) => `<div class="split-q-opt">${formatTextWithMath(o)}</div>`).join("")}</div>`
+      : "";
+    $("#splitQBody").innerHTML = `${formatTextWithMath(activeQ.stem_md)}${optsHtml}`;
+    renderMath($("#splitQuestionPane"));
+  } else {
+    $("#splitQMeta").textContent = "自由草稿";
+    $("#splitQBody").innerHTML = `<span class="muted">单指书写 · 双指自由缩放与拖动 · 笔迹自动保存</span>`;
+  }
+  $("#padDrawer").hidden = false;
+  drawerPad?.resize();
+}
+
+function createScratchpad(canvasEl, { multiPage = false, zoomBtn = null, storageKey = "" } = {}) {
   if (!canvasEl) return null;
   const ctx = canvasEl.getContext("2d");
-  let color = "#1e293b", eraser = false, drawing = false;
-  const pages = [[]];
+  let color = "#1e293b", eraser = false;
+  let pages = [[]];
   let pageIdx = 0;
-  let currentStroke = null;
   let heightPx = 980;
+  let scale = 1, panX = 0, panY = 0;
+
+  if (storageKey) {
+    try {
+      const saved = JSON.parse(localStorage.getItem(storageKey) || "null");
+      if (saved && Array.isArray(saved.pages) && saved.pages.length) {
+        pages = saved.pages;
+        pageIdx = Math.min(saved.pageIdx || 0, pages.length - 1);
+      }
+    } catch { /* ignore */ }
+  }
+
+  let saveTimer = null;
+  const persist = () => {
+    if (!storageKey) return;
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => {
+      try { localStorage.setItem(storageKey, JSON.stringify({ pages, pageIdx })); } catch { /* ignore quota */ }
+    }, 280);
+  };
 
   const activeStrokes = () => pages[pageIdx];
+  const updateZoomLabel = () => { if (zoomBtn) zoomBtn.textContent = `${Math.round(scale * 100)}%`; };
 
   function redraw() {
     const rect = canvasEl.getBoundingClientRect();
     ctx.clearRect(0, 0, rect.width, rect.height);
+    ctx.save();
+    ctx.translate(panX, panY);
+    ctx.scale(scale, scale);
     ctx.lineCap = "round"; ctx.lineJoin = "round";
     for (const st of activeStrokes()) {
-      if (st.points.length < 2) continue;
+      if (!st.points || st.points.length < 2) continue;
       ctx.save();
       ctx.globalCompositeOperation = st.eraser ? "destination-out" : "source-over";
       ctx.strokeStyle = st.color; ctx.lineWidth = st.width;
@@ -1089,9 +1165,9 @@ function createScratchpad(canvasEl, { multiPage = false } = {}) {
       for (let i = 1; i < st.points.length; i++) ctx.lineTo(st.points[i].x, st.points[i].y);
       ctx.stroke(); ctx.restore();
     }
-    if (multiPage && $("#mainPadPageLabel")) {
-      $("#mainPadPageLabel").textContent = `${pageIdx + 1} / ${pages.length}`;
-    }
+    ctx.restore();
+    if (multiPage && $("#mainPadPageLabel")) $("#mainPadPageLabel").textContent = `${pageIdx + 1} / ${pages.length}`;
+    updateZoomLabel();
   }
 
   function resize() {
@@ -1104,35 +1180,84 @@ function createScratchpad(canvasEl, { multiPage = false } = {}) {
     redraw();
   }
 
-  function getPoint(e) {
+  const toWorld = (clientX, clientY) => {
     const rect = canvasEl.getBoundingClientRect();
-    return { x: e.clientX - rect.left, y: e.clientY - rect.top };
-  }
+    return { x: (clientX - rect.left - panX) / scale, y: (clientY - rect.top - panY) / scale };
+  };
+
+  // 多点指针跟踪：单指 = 画笔，双指 = 缩放/平移 + 自动撤销误触点
+  const pointers = new Map();
+  let currentStroke = null;
+  let pinchState = null;
 
   canvasEl.addEventListener("pointerdown", (e) => {
     canvasEl.setPointerCapture(e.pointerId);
-    drawing = true;
-    currentStroke = { color, eraser, width: eraser ? 22 : (getPrefs().penWidth || 2.6), points: [getPoint(e)] };
-    activeStrokes().push(currentStroke);
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+    if (pointers.size === 1) {
+      currentStroke = { color, eraser, width: (eraser ? 22 : (getPrefs().penWidth || 2.6)) / scale, points: [toWorld(e.clientX, e.clientY)] };
+      activeStrokes().push(currentStroke);
+    } else if (pointers.size === 2) {
+      // 自动撤销单指误触产生的短点/短划
+      if (currentStroke && currentStroke.points.length < 10) {
+        const arr = activeStrokes();
+        if (arr[arr.length - 1] === currentStroke) arr.pop();
+      }
+      currentStroke = null;
+      const pts = Array.from(pointers.values());
+      const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y) || 1;
+      const rect = canvasEl.getBoundingClientRect();
+      const midX = (pts[0].x + pts[1].x) / 2 - rect.left;
+      const midY = (pts[0].y + pts[1].y) / 2 - rect.top;
+      pinchState = { dist, scale, panX, panY, midX, midY };
+      redraw();
+    }
   });
+
   canvasEl.addEventListener("pointermove", (e) => {
-    if (!drawing || !currentStroke) return;
-    currentStroke.points.push(getPoint(e)); redraw();
+    if (!pointers.has(e.pointerId)) return;
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+    if (pointers.size === 1 && currentStroke && !pinchState) {
+      currentStroke.points.push(toWorld(e.clientX, e.clientY));
+      redraw();
+    } else if (pointers.size >= 2 && pinchState) {
+      const pts = Array.from(pointers.values());
+      const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y) || 1;
+      const rect = canvasEl.getBoundingClientRect();
+      const midX = (pts[0].x + pts[1].x) / 2 - rect.left;
+      const midY = (pts[0].y + pts[1].y) / 2 - rect.top;
+      const nextScale = Math.max(0.6, Math.min(3.0, pinchState.scale * (dist / pinchState.dist)));
+      const ratio = nextScale / pinchState.scale;
+      panX = midX - (pinchState.midX - pinchState.panX) * ratio;
+      panY = midY - (pinchState.midY - pinchState.panY) * ratio;
+      scale = nextScale;
+      redraw();
+    }
   });
-  const end = () => { drawing = false; currentStroke = null; };
-  canvasEl.addEventListener("pointerup", end);
-  canvasEl.addEventListener("pointercancel", end);
+
+  const endPointer = (e) => {
+    pointers.delete(e.pointerId);
+    if (pointers.size < 2) pinchState = null;
+    if (pointers.size === 0) {
+      if (currentStroke) persist();
+      currentStroke = null;
+    }
+  };
+  canvasEl.addEventListener("pointerup", endPointer);
+  canvasEl.addEventListener("pointercancel", endPointer);
   window.addEventListener("resize", resize);
 
   return {
     resize,
     setColor: (c) => { color = c; eraser = false; },
     toggleEraser: () => { eraser = !eraser; return eraser; },
-    undo: () => { activeStrokes().pop(); redraw(); },
-    clear: () => { pages[pageIdx] = []; redraw(); },
-    addPage: () => { pages.push([]); pageIdx = pages.length - 1; redraw(); showToast(`已新建第 ${pageIdx + 1} 页草稿`); },
-    prevPage: () => { if (pageIdx > 0) { pageIdx -= 1; redraw(); } },
-    nextPage: () => { if (pageIdx < pages.length - 1) { pageIdx += 1; redraw(); } },
+    undo: () => { activeStrokes().pop(); redraw(); persist(); },
+    clear: () => { pages[pageIdx] = []; redraw(); persist(); },
+    resetZoom: () => { scale = 1; panX = 0; panY = 0; redraw(); },
+    addPage: () => { pages.push([]); pageIdx = pages.length - 1; scale = 1; panX = 0; panY = 0; redraw(); persist(); showToast(`已新建第 ${pageIdx + 1} 页草稿`); },
+    prevPage: () => { if (pageIdx > 0) { pageIdx -= 1; scale = 1; panX = 0; panY = 0; redraw(); persist(); } },
+    nextPage: () => { if (pageIdx < pages.length - 1) { pageIdx += 1; scale = 1; panX = 0; panY = 0; redraw(); persist(); } },
     extendHeight: () => {
       heightPx += 480;
       const stage = canvasEl.parentElement;
@@ -1251,11 +1376,11 @@ let mascotBubbleIdx = 0, mascotBubbleTimer = null, mascotBubbleTarget = null;
 let d1Audio = null, d2Audio = null;
 
 function initDuckSounds() {
-  const d1Src = window.__EXAMFLOW_AUDIO_D1__ || (location.protocol === "file:" ? "./audio/D1.mp3" : "/assets/audio/D1.mp3");
-  const d2Src = window.__EXAMFLOW_AUDIO_D2__ || (location.protocol === "file:" ? "./audio/D2.mp3" : "/assets/audio/D2.mp3");
+  const y1Src = window.__EXAMFLOW_AUDIO_Y1__ || (location.protocol === "file:" ? "./audio/Ya1.mp3" : "/assets/audio/Ya1.mp3");
+  const y2Src = window.__EXAMFLOW_AUDIO_Y2__ || (location.protocol === "file:" ? "./audio/Ya2.mp3" : "/assets/audio/Ya2.mp3");
   try {
-    d1Audio = new Audio(d1Src); d1Audio.preload = "auto";
-    d2Audio = new Audio(d2Src); d2Audio.preload = "auto";
+    d1Audio = new Audio(y1Src); d1Audio.preload = "auto";
+    d2Audio = new Audio(y2Src); d2Audio.preload = "auto";
   } catch { /* ignore */ }
 }
 
@@ -1342,7 +1467,7 @@ function nextMascotStatusBubble() {
     ...custom,
   ];
   const item = queue[mascotBubbleIdx % queue.length]; mascotBubbleIdx += 1;
-  showMascotBubble(item.text, 4000, item.target);
+  showMascotBubble(item.text, 5500, item.target);
 }
 
 function openMascotMenu() {
@@ -1404,10 +1529,18 @@ function initMascot() {
     if (longPressed) return;
     playMascotSound("up");
     if (moved) {
-      clampMascotPos();
+      // 松手像 dsh-whale-widget 一样丝滑吸附到左/右边缘
       const rect = widget.getBoundingClientRect();
+      const w = Math.max(rect.width || 82, Number(getPrefs().mascotSize) || 82);
+      const pad = 8;
+      const snapRight = rect.left + w / 2 >= window.innerWidth / 2;
+      const snappedLeft = snapRight ? Math.max(pad, window.innerWidth - w - pad) : pad;
+      widget.classList.add("snapping");
+      widget.style.left = `${Math.round(snappedLeft)}px`;
+      widget.classList.toggle("flipped-x", !snapRight);
+      setTimeout(() => widget.classList.remove("snapping"), 260);
       const cur = JSON.parse(localStorage.getItem(MASCOT_PREF_KEY) || "{}");
-      localStorage.setItem(MASCOT_PREF_KEY, JSON.stringify({ ...cur, left: Math.round(rect.left), top: Math.round(rect.top) }));
+      localStorage.setItem(MASCOT_PREF_KEY, JSON.stringify({ ...cur, left: Math.round(snappedLeft), top: Math.round(rect.top) }));
     } else {
       nextMascotStatusBubble();
     }
@@ -1527,7 +1660,7 @@ function bindEvents() {
   $("#themeToggle").onclick = toggleTheme;
   $("#mobileThemeToggle").onclick = toggleTheme;
   $("#hubThemeCard").onclick = toggleTheme;
-  $("#mobilePadBtn").onclick = () => { $("#padDrawer").hidden = false; drawerPad?.resize(); };
+  $("#mobilePadBtn").onclick = () => openSplitPad(state.practiceQuestions[state.practiceIndex] || null);
 
   $$("[data-view]").forEach((btn) => { btn.onclick = () => switchView(btn.dataset.view); });
   $$("[data-goto]").forEach((btn) => { btn.onclick = () => switchView(btn.dataset.goto); });
@@ -1585,9 +1718,9 @@ function bindEvents() {
   $("#btnNativePhotoAgain").onclick = () => { $("#photoLocateModal").hidden = true; window.ExamFlowOCR?.openPhotoSearch(); };
   $("#btnRunTextLocate").onclick = () => runLocateByText($("#locateTextInput").value);
 
-  // 草稿板（全屏多页 + 悬浮抽屉一键全屏）
-  mainPad = createScratchpad($("#mainScratchCanvas"), { multiPage: true });
-  drawerPad = createScratchpad($("#drawerScratchCanvas"), { multiPage: false });
+  // 草稿板（全屏多页 + 上下分屏双指缩放 + 自动保存）
+  mainPad = createScratchpad($("#mainScratchCanvas"), { multiPage: true, zoomBtn: $("#mainPadZoomReset"), storageKey: "examflow_pad_main_v1" });
+  drawerPad = createScratchpad($("#drawerScratchCanvas"), { multiPage: false, zoomBtn: $("#drawerZoomReset"), storageKey: "examflow_pad_split_v1" });
   const bgClasses = ["paper-grid", "paper-lined", ""];
   $$("[data-color]").forEach((btn) => { btn.onclick = () => { $$("[data-color]").forEach((b) => b.classList.remove("active")); btn.classList.add("active"); mainPad.setColor(btn.dataset.color); $("#mainPadEraser").classList.remove("btn-primary"); }; });
   $("#mainPadBack").onclick = () => switchView("more");
@@ -1597,6 +1730,7 @@ function bindEvents() {
   $("#mainPadPrevPage").onclick = () => mainPad.prevPage();
   $("#mainPadNextPage").onclick = () => mainPad.nextPage();
   $("#mainPadAddPage").onclick = () => mainPad.addPage();
+  $("#mainPadZoomReset").onclick = () => mainPad.resetZoom();
   $("#mainPadExtend").onclick = () => mainPad.extendHeight();
   $("#mainPadBg").onclick = () => {
     const cur = getPrefs().padPaper;
@@ -1608,8 +1742,26 @@ function bindEvents() {
   $("#drawerEraser").onclick = () => drawerPad.toggleEraser();
   $("#drawerUndo").onclick = () => drawerPad.undo();
   $("#drawerClear").onclick = () => drawerPad.clear();
+  $("#drawerZoomReset").onclick = () => drawerPad.resetZoom();
   $("#drawerExpand").onclick = () => { $("#padDrawer").hidden = true; switchView("scratchpad"); };
   $("#drawerClose").onclick = () => { $("#padDrawer").hidden = true; };
+
+  // 上下分屏分割条拖动调节比例
+  const divider = $("#splitDivider");
+  const qPane = $("#splitQuestionPane");
+  if (divider && qPane) {
+    let resizing = false;
+    divider.addEventListener("pointerdown", (e) => { resizing = true; divider.setPointerCapture(e.pointerId); });
+    divider.addEventListener("pointermove", (e) => {
+      if (!resizing) return;
+      const pct = Math.max(18, Math.min(66, (e.clientY / window.innerHeight) * 100));
+      qPane.style.height = `${pct}%`;
+      drawerPad?.resize();
+    });
+    const stopR = () => { resizing = false; drawerPad?.resize(); };
+    divider.addEventListener("pointerup", stopR);
+    divider.addEventListener("pointercancel", stopR);
+  }
 
   // 极简一键导入 & 备份
   $("#quickImportFile").onchange = (e) => { handleImportFileDirect(e.target.files?.[0]); e.target.value = ""; };

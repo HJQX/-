@@ -35,5 +35,5 @@
 ## 开源与致谢
 
 - GitHub 仓库：<https://github.com/HJQX/ExamFlow>（欢迎点 ⭐ Star 或提 Issue 反馈）
-- 挂宠橡皮鸭点击音效（`D1.mp3` / `D2.mp3`）参考并致谢开源项目 `dsh-whale-widget`。
+- 挂宠小黄鸭橡皮鸭点击音效（`Ya1.mp3` / `Ya2.mp3`）参考并致谢开源项目 `dsh-whale-widget`。
 

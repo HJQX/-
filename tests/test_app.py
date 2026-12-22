@@ -128,8 +128,10 @@ class TestExamFlow(unittest.TestCase):
         self.assertNotIn('defer src="https://cdn.jsdelivr.net/npm/katex', html)
         self.assertNotIn("<select ", html)
         self.assertTrue((BASE_DIR / "static" / "mascot.png").is_file())
-        self.assertTrue((BASE_DIR / "static" / "assets" / "audio" / "D1.mp3").is_file())
-        self.assertTrue((BASE_DIR / "static" / "assets" / "audio" / "D2.mp3").is_file())
+        self.assertTrue((BASE_DIR / "static" / "assets" / "audio" / "Ya1.mp3").is_file())
+        self.assertTrue((BASE_DIR / "static" / "assets" / "audio" / "Ya2.mp3").is_file())
+        self.assertIn("split-pad-overlay", html)
+        self.assertIn("mainPadZoomReset", html)
 
 
 if __name__ == "__main__":

@@ -10,8 +10,8 @@ BASE_DIR = Path(__file__).resolve().parent
 STATIC_DIR = BASE_DIR / "static"
 SEED_FILE = BASE_DIR / "data" / "seed_gaoshu.json"
 MASCOT_PNG = STATIC_DIR / "mascot.png"
-AUDIO_D1 = STATIC_DIR / "assets" / "audio" / "D1.mp3"
-AUDIO_D2 = STATIC_DIR / "assets" / "audio" / "D2.mp3"
+AUDIO_Y1 = STATIC_DIR / "assets" / "audio" / "Ya1.mp3"
+AUDIO_Y2 = STATIC_DIR / "assets" / "audio" / "Ya2.mp3"
 OUT_FILE = BASE_DIR / "dist" / "ExamFlow-手机离线版.html"
 
 
@@ -29,15 +29,15 @@ def build() -> Path:
     seed = json.loads(SEED_FILE.read_text(encoding="utf-8"))
 
     mascot_data_uri = _to_data_uri(MASCOT_PNG, "image/png")
-    d1_uri = _to_data_uri(AUDIO_D1, "audio/mpeg")
-    d2_uri = _to_data_uri(AUDIO_D2, "audio/mpeg")
+    y1_uri = _to_data_uri(AUDIO_Y1, "audio/mpeg")
+    y2_uri = _to_data_uri(AUDIO_Y2, "audio/mpeg")
 
     seed_script = (
         "<script>window.__EXAMFLOW_OFFLINE__ = true;"
         f"window.__EXAMFLOW_SEED__ = {json.dumps(seed, ensure_ascii=False)};"
         f"window.__EXAMFLOW_MASCOT_SRC__ = {json.dumps(mascot_data_uri)};"
-        f"window.__EXAMFLOW_AUDIO_D1__ = {json.dumps(d1_uri)};"
-        f"window.__EXAMFLOW_AUDIO_D2__ = {json.dumps(d2_uri)};</script>"
+        f"window.__EXAMFLOW_AUDIO_Y1__ = {json.dumps(y1_uri)};"
+        f"window.__EXAMFLOW_AUDIO_Y2__ = {json.dumps(y2_uri)};</script>"
     )
 
     bundled = html.replace(

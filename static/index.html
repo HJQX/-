@@ -181,7 +181,7 @@
           <div class="menu-list">
             <button class="menu-row" data-goto="feedback" type="button">
               <span class="menu-row-icon" style="background:var(--stat-1-bg);color:var(--stat-1-fg);">💬</span>
-              <span class="menu-row-body"><span class="menu-row-title">反馈问题 &amp; GitHub 点 Star</span><span class="menu-row-sub">ExamFlow v1.3.0 · 帮助改进这个小工具</span></span>
+              <span class="menu-row-body"><span class="menu-row-title">反馈问题 &amp; GitHub 点 Star</span><span class="menu-row-sub">ExamFlow v1.3.1 · 帮助改进这个小工具</span></span>
               <span class="menu-arrow">›</span>
             </button>
           </div>
@@ -209,6 +209,7 @@
                 <span class="pill" id="mainPadPageLabel">1 / 1</span>
                 <button class="btn btn-ghost btn-sm" id="mainPadNextPage" type="button">›</button>
                 <button class="btn btn-primary btn-sm" id="mainPadAddPage" type="button">+ 新页</button>
+                <button class="btn btn-ghost btn-sm" id="mainPadZoomReset" type="button" title="点击复位到 100%">100%</button>
                 <button class="btn btn-ghost btn-sm" id="mainPadExtend" type="button">↕ 加长</button>
                 <button class="btn btn-ghost btn-sm" id="mainPadBg" type="button">网格纸</button>
               </div>
@@ -386,8 +387,8 @@
               </div>
               <div class="setting-row">
                 <div>
-                  <div class="setting-title">橡皮鸭点击音效（dsh 原版）</div>
-                  <div class="muted">按下 D1.mp3 / 松开 D2.mp3，纯离线</div>
+                  <div class="setting-title">小黄鸭橡皮鸭音效（dsh 原版）</div>
+                  <div class="muted">按下 Ya1.mp3 / 松开 Ya2.mp3，纯离线</div>
                 </div>
                 <div class="btn-group">
                   <button class="btn btn-ghost btn-sm" id="btnTestSound" type="button">🔊 试听</button>
@@ -510,23 +511,37 @@
       </div>
     </main>
 
-    <!-- 悬浮草稿板弹窗（大幅加高 + 一键全屏） -->
-    <div class="pad-drawer" id="padDrawer" hidden>
-      <div class="pad-drawer-header">
-        <strong>✏️ 演算草稿板</strong>
-        <div class="pad-tools">
-          <button class="pad-chip active" data-drawer-color="#1e293b" style="background:#1e293b;"></button>
-          <button class="pad-chip" data-drawer-color="#2563eb" style="background:#2563eb;"></button>
-          <button class="pad-chip" data-drawer-color="#e11d48" style="background:#e11d48;"></button>
-          <button class="btn btn-ghost btn-sm" id="drawerEraser" type="button">橡皮</button>
-          <button class="btn btn-ghost btn-sm" id="drawerUndo" type="button">撤销</button>
-          <button class="btn btn-danger btn-sm" id="drawerClear" type="button">清空</button>
-          <button class="btn btn-ghost btn-sm" id="drawerExpand" type="button">⤢ 全屏</button>
-          <button class="btn btn-primary btn-sm" id="drawerClose" type="button">收起</button>
+    <!-- 上下分屏对照草稿模式（上半看题不遮挡 + 中间拖分割条 + 下半双指缩放画布） -->
+    <div class="split-pad-overlay" id="padDrawer" hidden>
+      <div class="split-question-pane" id="splitQuestionPane">
+        <div class="split-q-header">
+          <span class="pill pill-primary" id="splitQMeta">当前题目</span>
+          <span class="muted" style="font-size:11px;">单指画笔 · 双指缩放/平移</span>
         </div>
+        <div class="split-q-body" id="splitQBody"></div>
       </div>
-      <div class="canvas-stage drawer-canvas paper-grid">
-        <canvas id="drawerScratchCanvas"></canvas>
+      <div class="split-divider" id="splitDivider" title="上下拖动调整题目与草稿区比例">
+        <span class="split-grip"></span>
+      </div>
+      <div class="split-canvas-pane">
+        <div class="pad-drawer-header">
+          <div class="pad-tools">
+            <button class="pad-chip active" data-drawer-color="#1e293b" style="background:#1e293b;"></button>
+            <button class="pad-chip" data-drawer-color="#2563eb" style="background:#2563eb;"></button>
+            <button class="pad-chip" data-drawer-color="#e11d48" style="background:#e11d48;"></button>
+            <button class="btn btn-ghost btn-sm" id="drawerEraser" type="button">橡皮</button>
+            <button class="btn btn-ghost btn-sm" id="drawerUndo" type="button">撤销</button>
+            <button class="btn btn-danger btn-sm" id="drawerClear" type="button">清空</button>
+          </div>
+          <div class="pad-tools">
+            <button class="btn btn-ghost btn-sm" id="drawerZoomReset" type="button" title="点击复位到 100%">100%</button>
+            <button class="btn btn-ghost btn-sm" id="drawerExpand" type="button">⤢ 全屏</button>
+            <button class="btn btn-primary btn-sm" id="drawerClose" type="button">收起</button>
+          </div>
+        </div>
+        <div class="canvas-stage split-canvas-stage paper-grid">
+          <canvas id="drawerScratchCanvas"></canvas>
+        </div>
       </div>
     </div>
 
